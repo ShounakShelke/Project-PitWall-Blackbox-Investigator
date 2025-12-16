@@ -1,73 +1,66 @@
-# Welcome to your Lovable project
+# AeroInvestigator - Aviation Forensics AI
 
-## Project info
+## Project Info
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+**URL**: [Project URL]
 
-## How can I edit this code?
+## Overview
+AeroInvestigator is an internal tool for investigating aircraft incidents using offline RAG (Retrieval-Augmented Generation) technology. It allows investigators to chat with flight data, manuals, and historical case files in a secure, offline environment.
 
-There are several ways of editing your application.
+## Features
+- **Offline RAG Engine**: Chat with aircraft manuals (FCOMs) and historical crash reports without internet access.
+- **Flight Data Analysis**: Interactive timeline and anomaly detection for FDR (Flight Data Recorder) parameters.
+- **Secure & Private**: All data processing happens locally in your browser/server.
+- **Interactive UI**: Modern, responsive interface built with React and Tailwind CSS.
 
-**Use Lovable**
+## Getting Started
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
+### Prerequisites
+- Node.js & npm installed
 
-Changes made via Lovable will be committed automatically to this repo.
+### Installation
 
-**Use your preferred IDE**
+1. Clone the repository:
+   ```sh
+   git clone <YOUR_GIT_URL>
+   ```
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+2. Navigate to the project directory:
+   ```sh
+   cd aviation-forensics-ai
+   ```
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+3. Install dependencies:
+   ```sh
+   npm install
+   ```
 
-Follow these steps:
+4. Start the development server:
+   ```sh
+   npm run dev
+   ```
 
+## Technology Stack
+
+- **Frontend**: React, Vite, Tailwind CSS, Shadcn UI
+- **Logic**: JavaScript (formerly TypeScript)
+- **RAG**: Custom offline vector search implementation
+
+## Deployment
+
+Build the project for production:
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
+npm run build
+```
+And preview it:
+```sh
+npm run preview
 ```
 
-**Edit a file directly in GitHub**
+## Contributing
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
-
-**Use GitHub Codespaces**
-
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
-
-## What technologies are used for this project?
-
-This project is built with:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+1. Fork the repo
+2. Create your feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit your changes (`git commit -m 'Add some amazing feature'`)
+4. Push to the branch (`git push origin feature/amazing-feature`)
+5. Open a Pull Request

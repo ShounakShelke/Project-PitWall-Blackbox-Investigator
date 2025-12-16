@@ -43,34 +43,7 @@ import {
 } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 
-// Mock AI responses
-const AI_RESPONSES = [
-  {
-    content: "I've analyzed the query. Based on the flight data recorder information and cross-referencing with the aircraft manual database, here's what I found:\n\n**Analysis Summary:**\n\nThe flight parameters indicate normal operation within the specified envelope. No significant anomalies detected in the queried timeframe.\n\nWould you like me to:\n1. Generate a detailed timeline of events\n2. Compare with similar historic patterns\n3. Export findings to a report",
-    citations: [
-      { source: "Boeing 737 FCOM", section: "Chapter 8 - Flight Controls", page: "8-42" }
-    ]
-  },
-  {
-    content: "Based on my analysis of the FDR data and comparison with aircraft operational limits:\n\n**Key Findings:**\n\n1. **Speed Profile**: Indicated airspeed remained within normal range throughout the incident window\n\n2. **Altitude Tracking**: Aircraft maintained FL350 with minimal deviation (±50ft)\n\n3. **Engine Parameters**: Both engines showing nominal N1 values\n\n**Recommendation:** Further investigation into the AoA sensor calibration data is advised.",
-    citations: [
-      { source: "A320 Flight Manual", section: "Section 2.1 - Normal Operations", page: "112" },
-      { source: "Historic Case DB", reference: "Similar sensor patterns", similarity: "72%" }
-    ]
-  },
-  {
-    content: "The anomaly detection system has identified the following patterns in the uploaded data:\n\n**Detected Events:**\n\n- **11:14:25 UTC** - AoA sensor divergence initiated\n- **11:14:28 UTC** - Stall warning activation\n- **11:14:30 UTC** - Autopilot disconnect recorded\n- **11:14:43 UTC** - Parameters normalized\n\n**Correlation with Historic Cases:**\n\nThis pattern shows 87% similarity with the AF447 incident sensor failure sequence. The primary difference is the shorter duration and successful recovery.",
-    citations: [
-      { source: "A320 Flight Manual", section: "Section 4.3.2 - Stall Warning", page: "215" },
-      { source: "BEA AF447 Report", reference: "Sensor Analysis Chapter", similarity: "87%" }
-    ],
-    anomalyHighlight: {
-      type: "PATTERN_MATCH",
-      confidence: 0.87,
-      timeRange: "11:14:25 - 11:14:43 UTC"
-    }
-  }
-];
+import { searchKnowledgeBase } from "@/lib/rag";
 
 const InvestigationChat = () => {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -123,18 +96,27 @@ const InvestigationChat = () => {
       content: message
     });
 
+    const currentQuery = message; // Capture for closure
     setMessage("");
     setIsTyping(true);
 
-    // Simulate AI response
-    setTimeout(() => {
+    // Get RAG response
+    try {
+      const response = await searchKnowledgeBase(currentQuery);
+      
       setIsTyping(false);
-      const randomResponse = AI_RESPONSES[Math.floor(Math.random() * AI_RESPONSES.length)];
       addMessage(activeInvestigation, {
         type: "assistant",
-        ...randomResponse
+        ...response
       });
-    }, 1500 + Math.random() * 1500);
+    } catch (error) {
+      console.error("RAG Error:", error);
+      setIsTyping(false);
+      addMessage(activeInvestigation, {
+        type: "assistant",
+        content: "I encountered an error analyzing that query. Please try again."
+      });
+    }
   };
 
   const handleNewInvestigation = () => {
