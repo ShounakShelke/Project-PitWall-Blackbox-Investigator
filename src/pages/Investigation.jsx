@@ -1,0 +1,478 @@
+import { useState } from "react";
+import { Link, useParams } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import {
+  Plane,
+  ArrowLeft,
+  AlertTriangle,
+  FileText,
+  Download,
+  Clock,
+  TrendingUp,
+  Activity,
+  Copy,
+  ExternalLink,
+  ChevronRight,
+  Play,
+  Pause,
+  Volume2
+} from "lucide-react";
+import {
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  ReferenceArea,
+  Legend
+} from "recharts";
+
+const Investigation = () => {
+  const { id } = useParams();
+  const [selectedAnomaly, setSelectedAnomaly] = useState(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+
+  // Mock flight data
+  const flightData = Array.from({ length: 60 }, (_, i) => ({
+    time: i,
+    timestamp: `11:14:${String(i).padStart(2, '0')}`,
+    ias: 270 - Math.random() * 20 - (i > 25 && i < 45 ? (i - 25) * 2 : 0),
+    alt: 35000 - (i > 30 ? (i - 30) * 10 : 0),
+    pitch: 2 + Math.random() * 2 + (i > 25 && i < 45 ? (i - 25) * 0.3 : 0),
+    aoa: 3 + Math.random() * 2 + (i > 25 && i < 45 ? (i - 25) * 0.5 : 0)
+  }));
+
+  const anomalies = [
+    {
+      id: 1,
+      type: "STALL_WARNING",
+      label: "Stall Warning",
+      confidence: 92,
+      startTime: "11:14:25",
+      endTime: "11:14:43",
+      startIndex: 25,
+      endIndex: 43,
+      channels: ["AoA", "IAS"],
+      description: "Erroneous stall warning triggered by AoA sensor discrepancy"
+    },
+    {
+      id: 2,
+      type: "SENSOR_FAILURE",
+      label: "Sensor Discrepancy",
+      confidence: 88,
+      startTime: "11:14:28",
+      endTime: "11:14:40",
+      startIndex: 28,
+      endIndex: 40,
+      channels: ["AoA"],
+      description: "Left AoA sensor showing 12° deviation from right sensor"
+    },
+    {
+      id: 3,
+      type: "ALTITUDE_DEVIATION",
+      label: "Altitude Loss",
+      confidence: 75,
+      startTime: "11:14:30",
+      endTime: "11:14:55",
+      startIndex: 30,
+      endIndex: 55,
+      channels: ["ALT"],
+      description: "Unplanned altitude deviation of 200ft during event"
+    }
+  ];
+
+  const evidenceSnippets = [
+    {
+      source: "A320 Flight Manual",
+      section: "4.3.2 - Stall Warning System",
+      page: "215",
+      excerpt: "The stall warning system activates when computed AoA exceeds the threshold value. In case of sensor disagreement greater than 10°, the system uses the highest AoA value for safety margin."
+    },
+    {
+      source: "A320 Flight Manual",
+      section: "7.2.1 - AoA Sensor Monitoring",
+      page: "342",
+      excerpt: "AoA sensors are monitored continuously. Discrepancy exceeding 1.5° for more than 10 seconds triggers ECAM alert: AoA DISAGREE."
+    },
+    {
+      source: "Historic Case Database",
+      reference: "AF447 - June 2009",
+      similarity: "87%",
+      excerpt: "Similar AoA sensor disagreement pattern observed during high-altitude cruise. Ice crystal accumulation on pitot tubes led to cascading sensor failures."
+    }
+  ];
+
+  const timelineEvents = [
+    { time: "11:14:00", event: "Normal cruise FL350", type: "info" },
+    { time: "11:14:25", event: "Stall warning activates", type: "warning" },
+    { time: "11:14:28", event: "AoA sensor discrepancy detected", type: "anomaly" },
+    { time: "11:14:30", event: "Autopilot disconnect", type: "warning" },
+    { time: "11:14:35", event: "Crew takes manual control", type: "info" },
+    { time: "11:14:43", event: "Stall warning ceases", type: "success" },
+    { time: "11:14:55", event: "Normal flight resumed", type: "success" }
+  ];
+
+  const CustomTooltip = ({ active, payload, label }) => {
+    if (active && payload && payload.length) {
+      return (
+        <div className="bg-card border border-border rounded-lg p-3 shadow-lg">
+          <p className="font-medium mb-2">Time: 11:14:{String(label).padStart(2, '0')}</p>
+          {payload.map((entry, index) => (
+            <p key={index} className="text-sm" style={{ color: entry.color }}>
+              {entry.name}: {entry.value.toFixed(1)}
+            </p>
+          ))}
+        </div>
+      );
+    }
+    return null;
+  };
+
+  return (
+    <div className="min-h-screen bg-background">
+      {/* Header */}
+      <header className="bg-navy text-navy-foreground border-b border-sidebar-border sticky top-0 z-50">
+        <div className="container mx-auto px-4">
+          <div className="flex items-center justify-between h-16">
+            <div className="flex items-center gap-4">
+              <Button variant="ghost" size="icon" asChild>
+                <Link to="/chat">
+                  <ArrowLeft className="w-5 h-5" />
+                </Link>
+              </Button>
+              <Link to="/" className="flex items-center gap-2">
+                <div className="w-10 h-10 rounded-lg bg-primary flex items-center justify-center">
+                  <Plane className="w-6 h-6 text-primary-foreground" />
+                </div>
+                <span className="font-bold text-lg">Investigation AA1234</span>
+              </Link>
+            </div>
+            <div className="flex items-center gap-2">
+              <Badge className="bg-anomaly/20 text-anomaly border-anomaly/30">
+                3 Anomalies
+              </Badge>
+              <Button variant="outline" size="sm">
+                <Download className="w-4 h-4 mr-2" />
+                Export Report
+              </Button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main className="container mx-auto px-4 py-6">
+        <div className="grid lg:grid-cols-3 gap-6">
+          {/* Main Chart Area */}
+          <div className="lg:col-span-2 space-y-6">
+            {/* Time Series Chart */}
+            <Card>
+              <CardHeader className="pb-2">
+                <div className="flex items-center justify-between">
+                  <CardTitle className="flex items-center gap-2">
+                    <Activity className="w-5 h-5 text-primary" />
+                    Flight Parameters
+                  </CardTitle>
+                  <div className="flex items-center gap-2">
+                    <Badge variant="outline" className="text-xs">
+                      <span className="w-2 h-2 rounded-full bg-chart-speed mr-1" />
+                      IAS
+                    </Badge>
+                    <Badge variant="outline" className="text-xs">
+                      <span className="w-2 h-2 rounded-full bg-chart-pitch mr-1" />
+                      Pitch
+                    </Badge>
+                    <Badge variant="outline" className="text-xs">
+                      <span className="w-2 h-2 rounded-full bg-anomaly mr-1" />
+                      AoA
+                    </Badge>
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="h-80">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <LineChart data={flightData}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                      <XAxis 
+                        dataKey="timestamp" 
+                        stroke="hsl(var(--muted-foreground))"
+                        tick={{ fontSize: 10 }}
+                      />
+                      <YAxis 
+                        yAxisId="left" 
+                        stroke="hsl(var(--muted-foreground))"
+                        tick={{ fontSize: 10 }}
+                      />
+                      <YAxis 
+                        yAxisId="right" 
+                        orientation="right" 
+                        stroke="hsl(var(--muted-foreground))"
+                        tick={{ fontSize: 10 }}
+                      />
+                      <Tooltip content={<CustomTooltip />} />
+                      
+                      {/* Anomaly highlight region */}
+                      <ReferenceArea 
+                        yAxisId="left"
+                        x1="11:14:25" 
+                        x2="11:14:43" 
+                        fill="hsl(var(--anomaly))" 
+                        fillOpacity={0.1}
+                        stroke="hsl(var(--anomaly))"
+                        strokeDasharray="3 3"
+                      />
+                      
+                      <Line 
+                        yAxisId="left"
+                        type="monotone" 
+                        dataKey="ias" 
+                        stroke="hsl(var(--chart-speed))" 
+                        strokeWidth={2}
+                        dot={false}
+                        name="IAS (kt)"
+                      />
+                      <Line 
+                        yAxisId="right"
+                        type="monotone" 
+                        dataKey="pitch" 
+                        stroke="hsl(var(--chart-pitch))" 
+                        strokeWidth={2}
+                        dot={false}
+                        name="Pitch (°)"
+                      />
+                      <Line 
+                        yAxisId="right"
+                        type="monotone" 
+                        dataKey="aoa" 
+                        stroke="hsl(var(--anomaly))" 
+                        strokeWidth={2}
+                        dot={false}
+                        name="AoA (°)"
+                      />
+                    </LineChart>
+                  </ResponsiveContainer>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Anomalies List */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <AlertTriangle className="w-5 h-5 text-anomaly" />
+                  Detected Anomalies
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-3">
+                  {anomalies.map((anomaly) => (
+                    <div
+                      key={anomaly.id}
+                      className={`p-4 rounded-lg border cursor-pointer transition-colors ${
+                        selectedAnomaly?.id === anomaly.id
+                          ? 'border-anomaly bg-anomaly/5'
+                          : 'border-border hover:border-anomaly/50'
+                      }`}
+                      onClick={() => setSelectedAnomaly(anomaly)}
+                    >
+                      <div className="flex items-center justify-between mb-2">
+                        <div className="flex items-center gap-2">
+                          <Badge className="bg-anomaly/10 text-anomaly border-anomaly/20">
+                            {anomaly.type.replace('_', ' ')}
+                          </Badge>
+                          <Badge variant="outline" className="text-xs">
+                            {anomaly.confidence}% confidence
+                          </Badge>
+                        </div>
+                        <ChevronRight className={`w-4 h-4 transition-transform ${
+                          selectedAnomaly?.id === anomaly.id ? 'rotate-90' : ''
+                        }`} />
+                      </div>
+                      <p className="text-sm text-muted-foreground mb-2">{anomaly.description}</p>
+                      <div className="flex items-center gap-4 text-xs text-muted-foreground">
+                        <span className="flex items-center gap-1">
+                          <Clock className="w-3 h-3" />
+                          {anomaly.startTime} - {anomaly.endTime}
+                        </span>
+                        <span>Channels: {anomaly.channels.join(', ')}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* CVR Player (Mock) */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Volume2 className="w-5 h-5 text-primary" />
+                  CVR Audio & Transcript
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  {/* Audio Player */}
+                  <div className="flex items-center gap-4 p-4 rounded-lg bg-secondary/50">
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      onClick={() => setIsPlaying(!isPlaying)}
+                    >
+                      {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
+                    </Button>
+                    <div className="flex-1 h-2 rounded-full bg-secondary">
+                      <div className="w-1/3 h-full rounded-full bg-primary" />
+                    </div>
+                    <span className="text-sm text-muted-foreground">11:14:25 / 11:15:00</span>
+                  </div>
+
+                  {/* Transcript */}
+                  <div className="space-y-2 max-h-40 overflow-y-auto">
+                    <div className="flex gap-3 text-sm">
+                      <Badge variant="outline" className="shrink-0">PF</Badge>
+                      <p><span className="text-muted-foreground">11:14:25</span> - "Stall warning, what's happening?"</p>
+                    </div>
+                    <div className="flex gap-3 text-sm">
+                      <Badge variant="outline" className="shrink-0">PM</Badge>
+                      <p><span className="text-muted-foreground">11:14:27</span> - "AoA disagree message on ECAM"</p>
+                    </div>
+                    <div className="flex gap-3 text-sm">
+                      <Badge variant="outline" className="shrink-0">PF</Badge>
+                      <p><span className="text-muted-foreground">11:14:30</span> - "Taking manual control, autopilot disconnected"</p>
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Right Sidebar - Evidence Panel */}
+          <div className="space-y-6">
+            <Tabs defaultValue="evidence">
+              <TabsList className="w-full">
+                <TabsTrigger value="evidence" className="flex-1">Evidence</TabsTrigger>
+                <TabsTrigger value="timeline" className="flex-1">Timeline</TabsTrigger>
+              </TabsList>
+
+              <TabsContent value="evidence" className="mt-4 space-y-4">
+                {evidenceSnippets.map((snippet, index) => (
+                  <Card key={index}>
+                    <CardContent className="pt-4">
+                      <div className="flex items-start justify-between mb-2">
+                        <div>
+                          <p className="font-medium text-sm">{snippet.source}</p>
+                          <p className="text-xs text-muted-foreground">
+                            {snippet.section && `${snippet.section} • p.${snippet.page}`}
+                            {snippet.reference && snippet.reference}
+                          </p>
+                        </div>
+                        {snippet.similarity && (
+                          <Badge variant="outline" className="text-xs">
+                            {snippet.similarity} match
+                          </Badge>
+                        )}
+                      </div>
+                      <p className="text-sm text-muted-foreground leading-relaxed">
+                        "{snippet.excerpt}"
+                      </p>
+                      <div className="flex items-center gap-2 mt-3">
+                        <Button variant="ghost" size="sm" className="h-7 text-xs">
+                          <Copy className="w-3 h-3 mr-1" />
+                          Copy Citation
+                        </Button>
+                        <Button variant="ghost" size="sm" className="h-7 text-xs">
+                          <ExternalLink className="w-3 h-3 mr-1" />
+                          View Source
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </TabsContent>
+
+              <TabsContent value="timeline" className="mt-4">
+                <Card>
+                  <CardContent className="pt-4">
+                    <div className="relative">
+                      {timelineEvents.map((event, index) => (
+                        <div key={index} className="flex gap-3 pb-4 last:pb-0">
+                          <div className="flex flex-col items-center">
+                            <div className={`w-3 h-3 rounded-full ${
+                              event.type === 'anomaly' ? 'bg-anomaly' :
+                              event.type === 'warning' ? 'bg-warning' :
+                              event.type === 'success' ? 'bg-success' :
+                              'bg-muted-foreground'
+                            }`} />
+                            {index < timelineEvents.length - 1 && (
+                              <div className="w-px flex-1 bg-border mt-1" />
+                            )}
+                          </div>
+                          <div className="flex-1 pb-2">
+                            <p className="text-xs text-muted-foreground">{event.time}</p>
+                            <p className="text-sm">{event.event}</p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+              </TabsContent>
+            </Tabs>
+
+            {/* Root Cause Summary */}
+            <Card className="border-primary/30">
+              <CardHeader className="pb-2">
+                <CardTitle className="text-base flex items-center gap-2">
+                  <TrendingUp className="w-4 h-4 text-primary" />
+                  Root Cause Analysis
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-sm text-muted-foreground leading-relaxed mb-4">
+                  The stall warning was triggered by an erroneous AoA sensor reading. The left AoA sensor showed a 12° discrepancy from the right sensor, likely due to ice crystal accumulation or mechanical failure. This pattern matches historic case AF447 with 87% similarity.
+                </p>
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-muted-foreground">Confidence Level</span>
+                  <Badge className="bg-success/10 text-success border-success/20">High (92%)</Badge>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Export Options */}
+            <Card>
+              <CardHeader className="pb-2">
+                <CardTitle className="text-base flex items-center gap-2">
+                  <FileText className="w-4 h-4 text-primary" />
+                  Export Report
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-2">
+                <Button variant="outline" className="w-full justify-start">
+                  <Download className="w-4 h-4 mr-2" />
+                  Concise Summary (PDF)
+                </Button>
+                <Button variant="outline" className="w-full justify-start">
+                  <Download className="w-4 h-4 mr-2" />
+                  Full Investigation Report (PDF)
+                </Button>
+                <Button variant="outline" className="w-full justify-start">
+                  <Download className="w-4 h-4 mr-2" />
+                  Raw Data Export (CSV)
+                </Button>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+};
+
+export default Investigation;
