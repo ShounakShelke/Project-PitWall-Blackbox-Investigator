@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { Plane, Mail, Lock, User, Building, Phone, ArrowRight, Eye, EyeOff, CheckCircle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/contexts/AuthContext";
 
 const AuthorityRegister = () => {
   const [formData, setFormData] = useState({
@@ -25,6 +26,7 @@ const AuthorityRegister = () => {
   const [isSubmitted, setIsSubmitted] = useState(false);
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { register } = useAuth();
 
   const organizations = [
     "NTSB (USA)",
@@ -55,19 +57,36 @@ const AuthorityRegister = () => {
       return;
     }
 
+    if (formData.password.length < 6) {
+      toast({
+        title: "Weak Password",
+        description: "Password must be at least 6 characters long.",
+        variant: "destructive"
+      });
+      return;
+    }
+
     setIsLoading(true);
 
-    // Simulate registration
-    setTimeout(() => {
-      setIsLoading(false);
+    const result = await register(formData);
+
+    setIsLoading(false);
+
+    if (result.success) {
       setIsSubmitted(true);
-    }, 2000);
+    } else {
+      toast({
+        title: "Registration Failed",
+        description: result.error,
+        variant: "destructive"
+      });
+    }
   };
 
   if (isSubmitted) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center p-8">
-        <Card className="w-full max-w-md text-center">
+        <Card className="w-full max-w-md text-center animate-fade-in">
           <CardContent className="pt-12 pb-8">
             <div className="w-20 h-20 rounded-full bg-success/10 flex items-center justify-center mx-auto mb-6">
               <CheckCircle className="w-10 h-10 text-success" />
@@ -82,11 +101,18 @@ const AuthorityRegister = () => {
                 Typical approval time: <span className="font-medium text-foreground">24-48 hours</span>
               </p>
             </div>
-            <Button asChild className="w-full">
-              <Link to="/">
-                Return to Home
-              </Link>
-            </Button>
+            <div className="space-y-3">
+              <Button asChild className="w-full">
+                <Link to="/">
+                  Return to Home
+                </Link>
+              </Button>
+              <Button variant="outline" asChild className="w-full">
+                <Link to="/login">
+                  Go to Login
+                </Link>
+              </Button>
+            </div>
           </CardContent>
         </Card>
       </div>
@@ -206,10 +232,10 @@ const AuthorityRegister = () => {
                   <div className="space-y-2">
                     <Label htmlFor="organization">Organization</Label>
                     <Select value={formData.organization} onValueChange={(value) => handleChange("organization", value)}>
-                      <SelectTrigger>
+                      <SelectTrigger className="bg-background">
                         <SelectValue placeholder="Select organization" />
                       </SelectTrigger>
-                      <SelectContent>
+                      <SelectContent className="bg-popover border border-border z-50">
                         {organizations.map((org) => (
                           <SelectItem key={org} value={org}>{org}</SelectItem>
                         ))}

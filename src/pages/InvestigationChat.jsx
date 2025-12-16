@@ -1,9 +1,12 @@
 import { useState, useRef, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { useAuth } from "@/contexts/AuthContext";
+import { useInvestigation } from "@/contexts/InvestigationContext";
 import {
   Plane,
   Send,
@@ -20,49 +23,80 @@ import {
   Copy,
   ExternalLink,
   User,
-  Bot
+  Bot,
+  Trash2,
+  MoreVertical
 } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { useToast } from "@/hooks/use-toast";
+
+// Mock AI responses
+const AI_RESPONSES = [
+  {
+    content: "I've analyzed the query. Based on the flight data recorder information and cross-referencing with the aircraft manual database, here's what I found:\n\n**Analysis Summary:**\n\nThe flight parameters indicate normal operation within the specified envelope. No significant anomalies detected in the queried timeframe.\n\nWould you like me to:\n1. Generate a detailed timeline of events\n2. Compare with similar historic patterns\n3. Export findings to a report",
+    citations: [
+      { source: "Boeing 737 FCOM", section: "Chapter 8 - Flight Controls", page: "8-42" }
+    ]
+  },
+  {
+    content: "Based on my analysis of the FDR data and comparison with aircraft operational limits:\n\n**Key Findings:**\n\n1. **Speed Profile**: Indicated airspeed remained within normal range throughout the incident window\n\n2. **Altitude Tracking**: Aircraft maintained FL350 with minimal deviation (±50ft)\n\n3. **Engine Parameters**: Both engines showing nominal N1 values\n\n**Recommendation:** Further investigation into the AoA sensor calibration data is advised.",
+    citations: [
+      { source: "A320 Flight Manual", section: "Section 2.1 - Normal Operations", page: "112" },
+      { source: "Historic Case DB", reference: "Similar sensor patterns", similarity: "72%" }
+    ]
+  },
+  {
+    content: "The anomaly detection system has identified the following patterns in the uploaded data:\n\n**Detected Events:**\n\n- **11:14:25 UTC** - AoA sensor divergence initiated\n- **11:14:28 UTC** - Stall warning activation\n- **11:14:30 UTC** - Autopilot disconnect recorded\n- **11:14:43 UTC** - Parameters normalized\n\n**Correlation with Historic Cases:**\n\nThis pattern shows 87% similarity with the AF447 incident sensor failure sequence. The primary difference is the shorter duration and successful recovery.",
+    citations: [
+      { source: "A320 Flight Manual", section: "Section 4.3.2 - Stall Warning", page: "215" },
+      { source: "BEA AF447 Report", reference: "Sensor Analysis Chapter", similarity: "87%" }
+    ],
+    anomalyHighlight: {
+      type: "PATTERN_MATCH",
+      confidence: 0.87,
+      timeRange: "11:14:25 - 11:14:43 UTC"
+    }
+  }
+];
 
 const InvestigationChat = () => {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [message, setMessage] = useState("");
   const [isTyping, setIsTyping] = useState(false);
+  const [newInvestigationDialog, setNewInvestigationDialog] = useState(false);
+  const [newInvestigationTitle, setNewInvestigationTitle] = useState("");
   const messagesEndRef = useRef(null);
+  const { toast } = useToast();
+  const navigate = useNavigate();
+  
+  const { user, logout } = useAuth();
+  const { 
+    investigations, 
+    activeInvestigation, 
+    createInvestigation, 
+    selectInvestigation,
+    addMessage,
+    getInvestigationMessages,
+    getUserInvestigations,
+    getActiveInvestigationData
+  } = useInvestigation();
 
-  // Mock conversation data
-  const [conversations, setConversations] = useState([
-    { id: 1, title: "Flight AA1234 Analysis", date: "Dec 15, 2025", active: true },
-    { id: 2, title: "Engine Failure Case Study", date: "Dec 14, 2025", active: false },
-    { id: 3, title: "Stall Recovery Investigation", date: "Dec 12, 2025", active: false },
-    { id: 4, title: "Sensor Malfunction Analysis", date: "Dec 10, 2025", active: false }
-  ]);
-
-  const [messages, setMessages] = useState([
-    {
-      id: 1,
-      type: "system",
-      content: "Welcome to AeroInvestigator. I'm ready to help you analyze flight data and investigate anomalies. You can ask questions about uploaded blackbox data, request explanations for detected anomalies, or search through aircraft manuals."
-    },
-    {
-      id: 2,
-      type: "user",
-      content: "Explain the stall warning event at 11:14:25 UTC during the cruise phase."
-    },
-    {
-      id: 3,
-      type: "assistant",
-      content: "Based on the FDR data analysis, the stall warning at 11:14:25 UTC occurred due to a combination of factors:\n\n**Root Cause Analysis:**\n\n1. **Angle of Attack (AoA) Sensor Discrepancy**: The left AoA sensor showed a 12° deviation from the right sensor, triggering an erroneous stall warning.\n\n2. **Flight Parameters at Event:**\n   - Indicated Airspeed: 245 knots (normal range)\n   - Altitude: FL350\n   - Pitch: +2.3°\n   - Load Factor: 1.02g\n\n3. **System Response**: The flight computer activated stick shaker based on the faulty AoA reading, despite actual aerodynamic conditions being within normal parameters.",
-      citations: [
-        { source: "A320 Flight Manual", section: "Section 4.3.2 - Stall Warning System", page: "215" },
-        { source: "Historic Case DB", reference: "AF447 Sensor Analysis", similarity: "87%" }
-      ],
-      anomalyHighlight: {
-        type: "SENSOR_FAILURE",
-        confidence: 0.92,
-        timeRange: "11:14:25 - 11:14:43 UTC"
-      }
-    }
-  ]);
+  const userInvestigations = getUserInvestigations(user?.id);
+  const currentInvestigation = getActiveInvestigationData();
+  const messages = getInvestigationMessages(activeInvestigation);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -72,56 +106,81 @@ const InvestigationChat = () => {
     scrollToBottom();
   }, [messages]);
 
+  // Auto-select first investigation if none selected
+  useEffect(() => {
+    if (!activeInvestigation && userInvestigations.length > 0) {
+      selectInvestigation(userInvestigations[0].id);
+    }
+  }, [activeInvestigation, userInvestigations]);
+
   const handleSendMessage = async (e) => {
     e.preventDefault();
-    if (!message.trim()) return;
+    if (!message.trim() || !activeInvestigation) return;
 
-    const newMessage = {
-      id: messages.length + 1,
+    // Add user message
+    addMessage(activeInvestigation, {
       type: "user",
       content: message
-    };
+    });
 
-    setMessages(prev => [...prev, newMessage]);
     setMessage("");
     setIsTyping(true);
 
     // Simulate AI response
     setTimeout(() => {
       setIsTyping(false);
-      const aiResponse = {
-        id: messages.length + 2,
+      const randomResponse = AI_RESPONSES[Math.floor(Math.random() * AI_RESPONSES.length)];
+      addMessage(activeInvestigation, {
         type: "assistant",
-        content: "I've analyzed the query. Based on the flight data recorder information and cross-referencing with the aircraft manual database, here's what I found:\n\n**Analysis Summary:**\n\nThe flight parameters indicate normal operation within the specified envelope. No anomalies detected in the queried timeframe.\n\nWould you like me to:\n1. Generate a detailed timeline of events\n2. Compare with similar historic patterns\n3. Export findings to a report",
-        citations: [
-          { source: "Boeing 737 FCOM", section: "Chapter 8 - Flight Controls", page: "8-42" }
-        ]
-      };
-      setMessages(prev => [...prev, aiResponse]);
-    }, 2000);
+        ...randomResponse
+      });
+    }, 1500 + Math.random() * 1500);
   };
 
   const handleNewInvestigation = () => {
-    const newConv = {
-      id: conversations.length + 1,
-      title: "New Investigation",
-      date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
-      active: true
-    };
-    setConversations(prev => [newConv, ...prev.map(c => ({ ...c, active: false }))]);
-    setMessages([{
-      id: 1,
-      type: "system",
-      content: "New investigation started. Upload flight data or ask a question to begin analysis."
-    }]);
+    if (!newInvestigationTitle.trim()) return;
+    
+    const newInv = createInvestigation(
+      newInvestigationTitle,
+      `FL${Math.floor(1000 + Math.random() * 9000)}`,
+      "A320",
+      user?.id
+    );
+    
+    setNewInvestigationDialog(false);
+    setNewInvestigationTitle("");
+    toast({
+      title: "Investigation Created",
+      description: `Started new investigation: ${newInvestigationTitle}`
+    });
+  };
+
+  const handleLogout = () => {
+    logout();
+    navigate("/");
+  };
+
+  const handleCopyCitation = (citation) => {
+    const citationText = citation.section 
+      ? `${citation.source} — ${citation.section} (p. ${citation.page})`
+      : `${citation.source} — ${citation.reference}`;
+    navigator.clipboard.writeText(citationText);
+    toast({
+      title: "Citation Copied",
+      description: "Citation copied to clipboard"
+    });
   };
 
   return (
     <div className="min-h-screen bg-background flex">
       {/* Sidebar */}
-      <aside className={`bg-navy text-navy-foreground flex flex-col transition-all duration-300 ${sidebarCollapsed ? 'w-16' : 'w-72'}`}>
+      <aside 
+        className={`bg-navy text-navy-foreground flex flex-col transition-all duration-300 fixed left-0 top-0 bottom-0 z-40 ${
+          sidebarCollapsed ? 'w-16' : 'w-72'
+        }`}
+      >
         {/* Sidebar Header */}
-        <div className="h-16 flex items-center justify-between px-4 border-b border-sidebar-border">
+        <div className="h-16 flex items-center justify-between px-4 border-b border-sidebar-border shrink-0">
           {!sidebarCollapsed && (
             <Link to="/" className="flex items-center gap-2">
               <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
@@ -130,112 +189,190 @@ const InvestigationChat = () => {
               <span className="font-semibold">AeroInvestigator</span>
             </Link>
           )}
-          <button
-            onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
-            className="p-2 rounded-lg hover:bg-sidebar-accent transition-colors"
-          >
-            {sidebarCollapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
-          </button>
+          {sidebarCollapsed && (
+            <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center mx-auto">
+              <Plane className="w-4 h-4 text-primary-foreground" />
+            </div>
+          )}
         </div>
 
+        {/* Toggle Button */}
+        <button
+          onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
+          className="absolute -right-3 top-20 w-6 h-6 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-lg hover:bg-primary/90 transition-colors z-50"
+        >
+          {sidebarCollapsed ? <ChevronRight className="w-3 h-3" /> : <ChevronLeft className="w-3 h-3" />}
+        </button>
+
         {/* New Investigation Button */}
-        <div className="p-3">
-          <Button 
-            onClick={handleNewInvestigation}
-            className={`w-full justify-start gap-2 ${sidebarCollapsed ? 'px-2' : ''}`}
-            variant="outline"
-          >
-            <Plus className="w-4 h-4" />
-            {!sidebarCollapsed && <span>New Investigation</span>}
-          </Button>
+        <div className="p-3 shrink-0">
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button 
+                onClick={() => setNewInvestigationDialog(true)}
+                className={`w-full justify-center gap-2 ${sidebarCollapsed ? 'px-2' : ''}`}
+                variant="outline"
+              >
+                <Plus className="w-4 h-4" />
+                {!sidebarCollapsed && <span>New Investigation</span>}
+              </Button>
+            </TooltipTrigger>
+            {sidebarCollapsed && <TooltipContent side="right">New Investigation</TooltipContent>}
+          </Tooltip>
         </div>
 
         {/* Conversations List */}
-        {!sidebarCollapsed && (
-          <ScrollArea className="flex-1 px-3">
-            <div className="space-y-1 pb-4">
-              <p className="text-xs text-sidebar-foreground/50 px-2 py-2 uppercase tracking-wider">
-                Recent Investigations
-              </p>
-              {conversations.map((conv) => (
-                <button
-                  key={conv.id}
-                  className={`w-full text-left px-3 py-2 rounded-lg transition-colors flex items-center gap-2 ${
-                    conv.active 
-                      ? 'bg-sidebar-accent text-sidebar-accent-foreground' 
-                      : 'hover:bg-sidebar-accent/50 text-sidebar-foreground/80'
-                  }`}
-                >
-                  <MessageSquare className="w-4 h-4 shrink-0" />
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm">{conv.title}</p>
-                    <p className="text-xs text-sidebar-foreground/50">{conv.date}</p>
-                  </div>
-                </button>
-              ))}
-            </div>
-          </ScrollArea>
-        )}
+        <ScrollArea className="flex-1 px-3">
+          {!sidebarCollapsed && (
+            <p className="text-xs text-sidebar-foreground/50 px-2 py-2 uppercase tracking-wider">
+              Recent Investigations
+            </p>
+          )}
+          <div className="space-y-1 pb-4">
+            {userInvestigations.map((inv) => (
+              <Tooltip key={inv.id}>
+                <TooltipTrigger asChild>
+                  <button
+                    onClick={() => selectInvestigation(inv.id)}
+                    className={`w-full text-left px-3 py-2 rounded-lg transition-colors flex items-center gap-2 group ${
+                      activeInvestigation === inv.id 
+                        ? 'bg-sidebar-accent text-sidebar-accent-foreground' 
+                        : 'hover:bg-sidebar-accent/50 text-sidebar-foreground/80'
+                    }`}
+                  >
+                    <MessageSquare className="w-4 h-4 shrink-0" />
+                    {!sidebarCollapsed && (
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm">{inv.title}</p>
+                        <div className="flex items-center gap-2">
+                          <p className="text-xs text-sidebar-foreground/50">{inv.date}</p>
+                          {inv.anomaliesCount > 0 && (
+                            <Badge variant="outline" className="text-xs px-1 py-0 h-4 text-anomaly border-anomaly/30">
+                              {inv.anomaliesCount}
+                            </Badge>
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </button>
+                </TooltipTrigger>
+                {sidebarCollapsed && <TooltipContent side="right">{inv.title}</TooltipContent>}
+              </Tooltip>
+            ))}
+          </div>
+        </ScrollArea>
 
-        {/* Sidebar Footer */}
-        <div className="border-t border-sidebar-border p-3 space-y-1">
-          <Link
-            to="/upload"
-            className={`flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-sidebar-accent/50 transition-colors text-sidebar-foreground/80 ${sidebarCollapsed ? 'justify-center' : ''}`}
-          >
-            <Upload className="w-4 h-4" />
-            {!sidebarCollapsed && <span className="text-sm">Upload Data</span>}
-          </Link>
-          <Link
-            to="/manuals"
-            className={`flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-sidebar-accent/50 transition-colors text-sidebar-foreground/80 ${sidebarCollapsed ? 'justify-center' : ''}`}
-          >
-            <Book className="w-4 h-4" />
-            {!sidebarCollapsed && <span className="text-sm">Manuals</span>}
-          </Link>
-          <Link
-            to="/settings"
-            className={`flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-sidebar-accent/50 transition-colors text-sidebar-foreground/80 ${sidebarCollapsed ? 'justify-center' : ''}`}
-          >
-            <Settings className="w-4 h-4" />
-            {!sidebarCollapsed && <span className="text-sm">Settings</span>}
-          </Link>
-          <Link
-            to="/"
-            className={`flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-sidebar-accent/50 transition-colors text-sidebar-foreground/80 ${sidebarCollapsed ? 'justify-center' : ''}`}
-          >
-            <LogOut className="w-4 h-4" />
-            {!sidebarCollapsed && <span className="text-sm">Logout</span>}
-          </Link>
+        {/* User Info & Sidebar Footer */}
+        <div className="border-t border-sidebar-border p-3 space-y-1 shrink-0">
+          {!sidebarCollapsed && user && (
+            <div className="px-3 py-2 mb-2">
+              <p className="text-sm font-medium truncate">{user.name}</p>
+              <p className="text-xs text-sidebar-foreground/50 truncate">{user.email}</p>
+            </div>
+          )}
+          
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Link
+                to="/upload"
+                className={`flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-sidebar-accent/50 transition-colors text-sidebar-foreground/80 ${sidebarCollapsed ? 'justify-center' : ''}`}
+              >
+                <Upload className="w-4 h-4" />
+                {!sidebarCollapsed && <span className="text-sm">Upload Data</span>}
+              </Link>
+            </TooltipTrigger>
+            {sidebarCollapsed && <TooltipContent side="right">Upload Data</TooltipContent>}
+          </Tooltip>
+
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Link
+                to="/manuals"
+                className={`flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-sidebar-accent/50 transition-colors text-sidebar-foreground/80 ${sidebarCollapsed ? 'justify-center' : ''}`}
+              >
+                <Book className="w-4 h-4" />
+                {!sidebarCollapsed && <span className="text-sm">Manuals</span>}
+              </Link>
+            </TooltipTrigger>
+            {sidebarCollapsed && <TooltipContent side="right">Manuals</TooltipContent>}
+          </Tooltip>
+
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Link
+                to="/settings"
+                className={`flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-sidebar-accent/50 transition-colors text-sidebar-foreground/80 ${sidebarCollapsed ? 'justify-center' : ''}`}
+              >
+                <Settings className="w-4 h-4" />
+                {!sidebarCollapsed && <span className="text-sm">Settings</span>}
+              </Link>
+            </TooltipTrigger>
+            {sidebarCollapsed && <TooltipContent side="right">Settings</TooltipContent>}
+          </Tooltip>
+
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button
+                onClick={handleLogout}
+                className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-sidebar-accent/50 transition-colors text-sidebar-foreground/80 ${sidebarCollapsed ? 'justify-center' : ''}`}
+              >
+                <LogOut className="w-4 h-4" />
+                {!sidebarCollapsed && <span className="text-sm">Logout</span>}
+              </button>
+            </TooltipTrigger>
+            {sidebarCollapsed && <TooltipContent side="right">Logout</TooltipContent>}
+          </Tooltip>
         </div>
       </aside>
 
       {/* Main Chat Area */}
-      <main className="flex-1 flex flex-col">
+      <main className={`flex-1 flex flex-col transition-all duration-300 ${sidebarCollapsed ? 'ml-16' : 'ml-72'}`}>
         {/* Header */}
-        <header className="h-16 border-b border-border flex items-center justify-between px-6 bg-background">
+        <header className="h-16 border-b border-border flex items-center justify-between px-6 bg-background sticky top-0 z-30">
           <div className="flex items-center gap-3">
-            <h1 className="font-semibold text-lg">Flight AA1234 Analysis</h1>
-            <Badge variant="outline" className="text-xs">3 Anomalies</Badge>
+            <h1 className="font-semibold text-lg">
+              {currentInvestigation?.title || "Select an Investigation"}
+            </h1>
+            {currentInvestigation?.anomaliesCount > 0 && (
+              <Badge variant="outline" className="text-xs text-anomaly border-anomaly/30">
+                {currentInvestigation.anomaliesCount} Anomalies
+              </Badge>
+            )}
           </div>
           <div className="flex items-center gap-2">
-            <Button variant="outline" size="sm" asChild>
-              <Link to="/investigation/1">
-                <FileText className="w-4 h-4 mr-2" />
-                View Timeline
-              </Link>
-            </Button>
-            <Button size="sm">
-              Export Report
-            </Button>
+            {currentInvestigation && (
+              <>
+                <Button variant="outline" size="sm" asChild>
+                  <Link to={`/investigation/${activeInvestigation}`}>
+                    <FileText className="w-4 h-4 mr-2" />
+                    View Timeline
+                  </Link>
+                </Button>
+                <Button size="sm">
+                  Export Report
+                </Button>
+              </>
+            )}
           </div>
         </header>
 
         {/* Messages */}
         <ScrollArea className="flex-1 p-6">
           <div className="max-w-4xl mx-auto space-y-6">
+            {messages.length === 0 && (
+              <div className="text-center py-20">
+                <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-4">
+                  <MessageSquare className="w-8 h-8 text-primary" />
+                </div>
+                <h3 className="text-lg font-semibold mb-2">No Messages Yet</h3>
+                <p className="text-muted-foreground">
+                  Start a new investigation or select an existing one to begin analysis.
+                </p>
+              </div>
+            )}
+
             {messages.map((msg) => (
-              <div key={msg.id} className={`flex gap-4 ${msg.type === 'user' ? 'justify-end' : ''}`}>
+              <div key={msg.id} className={`flex gap-4 ${msg.type === 'user' ? 'justify-end' : ''} animate-fade-in`}>
                 {msg.type !== 'user' && (
                   <div className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 ${
                     msg.type === 'system' ? 'bg-secondary' : 'bg-primary'
@@ -266,7 +403,7 @@ const InvestigationChat = () => {
                     <div className="mt-3 p-3 rounded-lg anomaly-marker">
                       <div className="flex items-center gap-2 mb-2">
                         <AlertTriangle className="w-4 h-4 text-anomaly" />
-                        <span className="font-medium text-sm">Anomaly Detected</span>
+                        <span className="font-medium text-sm">Pattern Detected</span>
                         <Badge className="bg-anomaly/10 text-anomaly border-anomaly/20 text-xs">
                           {Math.round(msg.anomalyHighlight.confidence * 100)}% confidence
                         </Badge>
@@ -304,7 +441,12 @@ const InvestigationChat = () => {
                             )}
                           </div>
                           <div className="flex items-center gap-1">
-                            <Button variant="ghost" size="icon" className="h-6 w-6">
+                            <Button 
+                              variant="ghost" 
+                              size="icon" 
+                              className="h-6 w-6"
+                              onClick={() => handleCopyCitation(citation)}
+                            >
                               <Copy className="w-3 h-3" />
                             </Button>
                             <Button variant="ghost" size="icon" className="h-6 w-6">
@@ -327,7 +469,7 @@ const InvestigationChat = () => {
 
             {/* Typing Indicator */}
             {isTyping && (
-              <div className="flex gap-4">
+              <div className="flex gap-4 animate-fade-in">
                 <div className="w-10 h-10 rounded-lg bg-primary flex items-center justify-center">
                   <Bot className="w-5 h-5 text-primary-foreground" />
                 </div>
@@ -352,10 +494,11 @@ const InvestigationChat = () => {
               <Input
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
-                placeholder="Ask about flight data, anomalies, or request analysis..."
+                placeholder={activeInvestigation ? "Ask about flight data, anomalies, or request analysis..." : "Select an investigation to start chatting"}
                 className="flex-1"
+                disabled={!activeInvestigation}
               />
-              <Button type="submit" disabled={!message.trim() || isTyping}>
+              <Button type="submit" disabled={!message.trim() || isTyping || !activeInvestigation}>
                 <Send className="w-4 h-4" />
               </Button>
             </div>
@@ -365,6 +508,34 @@ const InvestigationChat = () => {
           </form>
         </div>
       </main>
+
+      {/* New Investigation Dialog */}
+      <Dialog open={newInvestigationDialog} onOpenChange={setNewInvestigationDialog}>
+        <DialogContent className="bg-card">
+          <DialogHeader>
+            <DialogTitle>New Investigation</DialogTitle>
+            <DialogDescription>
+              Create a new investigation session. You can upload flight data after creating.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="py-4">
+            <Input
+              placeholder="Investigation title (e.g., Flight AA1234 Analysis)"
+              value={newInvestigationTitle}
+              onChange={(e) => setNewInvestigationTitle(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && handleNewInvestigation()}
+            />
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setNewInvestigationDialog(false)}>
+              Cancel
+            </Button>
+            <Button onClick={handleNewInvestigation} disabled={!newInvestigationTitle.trim()}>
+              Create Investigation
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

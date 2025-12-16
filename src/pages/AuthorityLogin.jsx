@@ -4,30 +4,60 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Plane, Mail, Lock, ArrowRight, Eye, EyeOff } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Plane, Mail, Lock, ArrowRight, Eye, EyeOff, Shield, User } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/contexts/AuthContext";
 
 const AuthorityLogin = () => {
+  const [loginType, setLoginType] = useState("authority");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { login } = useAuth();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsLoading(true);
 
-    // Simulate login
-    setTimeout(() => {
-      setIsLoading(false);
+    const result = await login(email, password);
+
+    setIsLoading(false);
+    
+    if (result.success) {
       toast({
         title: "Login Successful",
-        description: "Welcome back, Investigator!",
+        description: `Welcome back, ${result.user.name}!`,
       });
-      navigate("/chat");
-    }, 1500);
+      
+      // Redirect based on role
+      if (result.user.role === "admin") {
+        navigate("/admin");
+      } else {
+        navigate("/chat");
+      }
+    } else {
+      toast({
+        title: "Login Failed",
+        description: result.error,
+        variant: "destructive"
+      });
+    }
+  };
+
+  const fillDemoCredentials = (type) => {
+    if (type === "admin") {
+      setEmail("admin@aeroinvestigator.gov");
+      setPassword("admin123");
+      setLoginType("admin");
+    } else {
+      setEmail("investigator@ntsb.gov");
+      setPassword("ntsb123");
+      setLoginType("authority");
+    }
   };
 
   return (
@@ -82,12 +112,39 @@ const AuthorityLogin = () => {
 
           <Card className="border-0 shadow-xl">
             <CardHeader className="space-y-1">
-              <CardTitle className="text-2xl">Authority Login</CardTitle>
+              <CardTitle className="text-2xl">Sign In</CardTitle>
               <CardDescription>
                 Enter your credentials to access the investigation portal
               </CardDescription>
             </CardHeader>
             <CardContent>
+              {/* Demo Credentials */}
+              <div className="mb-6 p-4 rounded-lg bg-primary/5 border border-primary/20">
+                <p className="text-sm font-medium mb-3">Demo Credentials (Click to fill)</p>
+                <div className="flex gap-2">
+                  <Button 
+                    type="button" 
+                    variant="outline" 
+                    size="sm"
+                    onClick={() => fillDemoCredentials("authority")}
+                    className={loginType === "authority" ? "border-primary bg-primary/10" : ""}
+                  >
+                    <User className="w-3 h-3 mr-1" />
+                    Authority
+                  </Button>
+                  <Button 
+                    type="button" 
+                    variant="outline" 
+                    size="sm"
+                    onClick={() => fillDemoCredentials("admin")}
+                    className={loginType === "admin" ? "border-primary bg-primary/10" : ""}
+                  >
+                    <Shield className="w-3 h-3 mr-1" />
+                    Admin
+                  </Button>
+                </div>
+              </div>
+
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="space-y-2">
                   <Label htmlFor="email">Email</Label>
@@ -151,7 +208,7 @@ const AuthorityLogin = () => {
 
               <div className="mt-4 p-4 rounded-lg bg-secondary/50 border border-border">
                 <p className="text-xs text-muted-foreground text-center">
-                  Note: New registrations require admin approval before access is granted.
+                  <strong>Demo Mode:</strong> Use the buttons above to quickly fill in demo credentials for testing.
                 </p>
               </div>
             </CardContent>
