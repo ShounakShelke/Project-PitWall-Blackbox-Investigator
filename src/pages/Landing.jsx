@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/contexts/AuthContext";
 import { 
   Plane, 
   Shield, 
@@ -8,16 +9,25 @@ import {
   Brain, 
   FileSearch, 
   ArrowRight, 
-  CheckCircle,
   BarChart3,
   Lock,
   Zap,
   Menu,
-  X
+  X,
+  User,
+  LogOut
 } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 const Landing = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { isAuthenticated, user, logout, isAdmin, isAuthority } = useAuth();
 
   const features = [
     {
@@ -59,6 +69,10 @@ const Landing = () => {
     { value: "24/7", label: "Available" }
   ];
 
+  const handleLogout = () => {
+    logout();
+  };
+
   return (
     <div className="min-h-screen bg-background">
       {/* Navigation */}
@@ -74,17 +88,51 @@ const Landing = () => {
 
             {/* Desktop Navigation */}
             <div className="hidden md:flex items-center gap-6">
-              <Link to="/login" className="text-muted-foreground hover:text-foreground transition-colors">
-                Authority Login
-              </Link>
-              <Link to="/admin" className="text-muted-foreground hover:text-foreground transition-colors">
-                Admin Portal
-              </Link>
-              <Button asChild>
-                <Link to="/register">
-                  Get Started <ArrowRight className="w-4 h-4 ml-2" />
-                </Link>
-              </Button>
+              {isAuthenticated ? (
+                <>
+                  {isAdmin && (
+                    <Link to="/admin" className="text-muted-foreground hover:text-foreground transition-colors">
+                      Admin Dashboard
+                    </Link>
+                  )}
+                  {isAuthority && (
+                    <Link to="/chat" className="text-muted-foreground hover:text-foreground transition-colors">
+                      Investigation Portal
+                    </Link>
+                  )}
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="outline" className="gap-2">
+                        <User className="w-4 h-4" />
+                        {user?.name?.split(' ')[0]}
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-48 bg-popover border border-border z-50">
+                      <DropdownMenuItem asChild>
+                        <Link to="/settings" className="cursor-pointer">
+                          Settings
+                        </Link>
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem onClick={handleLogout} className="cursor-pointer text-danger">
+                        <LogOut className="w-4 h-4 mr-2" />
+                        Logout
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </>
+              ) : (
+                <>
+                  <Link to="/login" className="text-muted-foreground hover:text-foreground transition-colors">
+                    Sign In
+                  </Link>
+                  <Button asChild>
+                    <Link to="/register">
+                      Get Started <ArrowRight className="w-4 h-4 ml-2" />
+                    </Link>
+                  </Button>
+                </>
+              )}
             </div>
 
             {/* Mobile Menu Button */}
@@ -99,27 +147,59 @@ const Landing = () => {
 
         {/* Mobile Menu */}
         {mobileMenuOpen && (
-          <div className="md:hidden bg-background border-b border-border">
+          <div className="md:hidden bg-background border-b border-border animate-fade-in">
             <div className="container mx-auto px-4 py-4 flex flex-col gap-4">
-              <Link 
-                to="/login" 
-                className="text-muted-foreground hover:text-foreground transition-colors"
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                Authority Login
-              </Link>
-              <Link 
-                to="/admin" 
-                className="text-muted-foreground hover:text-foreground transition-colors"
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                Admin Portal
-              </Link>
-              <Button asChild className="w-full">
-                <Link to="/register" onClick={() => setMobileMenuOpen(false)}>
-                  Get Started <ArrowRight className="w-4 h-4 ml-2" />
-                </Link>
-              </Button>
+              {isAuthenticated ? (
+                <>
+                  <div className="px-2 py-1 text-sm text-muted-foreground">
+                    Signed in as {user?.name}
+                  </div>
+                  {isAdmin && (
+                    <Link 
+                      to="/admin" 
+                      className="text-foreground hover:text-primary transition-colors"
+                      onClick={() => setMobileMenuOpen(false)}
+                    >
+                      Admin Dashboard
+                    </Link>
+                  )}
+                  {isAuthority && (
+                    <Link 
+                      to="/chat" 
+                      className="text-foreground hover:text-primary transition-colors"
+                      onClick={() => setMobileMenuOpen(false)}
+                    >
+                      Investigation Portal
+                    </Link>
+                  )}
+                  <Link 
+                    to="/settings" 
+                    className="text-foreground hover:text-primary transition-colors"
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    Settings
+                  </Link>
+                  <Button variant="outline" onClick={() => { handleLogout(); setMobileMenuOpen(false); }}>
+                    <LogOut className="w-4 h-4 mr-2" />
+                    Logout
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <Link 
+                    to="/login" 
+                    className="text-muted-foreground hover:text-foreground transition-colors"
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    Sign In
+                  </Link>
+                  <Button asChild className="w-full">
+                    <Link to="/register" onClick={() => setMobileMenuOpen(false)}>
+                      Get Started <ArrowRight className="w-4 h-4 ml-2" />
+                    </Link>
+                  </Button>
+                </>
+              )}
             </div>
           </div>
         )}
@@ -149,16 +229,26 @@ const Landing = () => {
             </p>
             
             <div className="flex flex-col sm:flex-row gap-4 justify-center animate-fade-in-up" style={{ animationDelay: "0.3s" }}>
-              <Button size="lg" asChild className="text-lg px-8">
-                <Link to="/register">
-                  Start Investigating <ArrowRight className="w-5 h-5 ml-2" />
-                </Link>
-              </Button>
-              <Button size="lg" variant="outline" asChild className="text-lg px-8">
-                <Link to="/login">
-                  Authority Login
-                </Link>
-              </Button>
+              {isAuthenticated ? (
+                <Button size="lg" asChild className="text-lg px-8">
+                  <Link to={isAdmin ? "/admin" : "/chat"}>
+                    {isAdmin ? "Go to Dashboard" : "Start Investigating"} <ArrowRight className="w-5 h-5 ml-2" />
+                  </Link>
+                </Button>
+              ) : (
+                <>
+                  <Button size="lg" asChild className="text-lg px-8">
+                    <Link to="/register">
+                      Start Investigating <ArrowRight className="w-5 h-5 ml-2" />
+                    </Link>
+                  </Button>
+                  <Button size="lg" variant="outline" asChild className="text-lg px-8">
+                    <Link to="/login">
+                      Sign In
+                    </Link>
+                  </Button>
+                </>
+              )}
             </div>
           </div>
 
@@ -191,10 +281,11 @@ const Landing = () => {
           </div>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 stagger-children">
-            {features.map((feature) => (
+            {features.map((feature, index) => (
               <div 
                 key={feature.title}
                 className="p-6 rounded-xl bg-card border border-border hover-lift cursor-default opacity-0"
+                style={{ animationDelay: `${index * 0.1}s` }}
               >
                 <div className="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center mb-4">
                   <feature.icon className="w-6 h-6 text-primary" />
@@ -251,16 +342,26 @@ const Landing = () => {
                 Join aviation authorities worldwide using AI-powered crash analysis
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <Button size="lg" variant="secondary" asChild>
-                  <Link to="/register">
-                    Register as Authority <ArrowRight className="w-5 h-5 ml-2" />
-                  </Link>
-                </Button>
-                <Button size="lg" variant="outline" asChild className="border-navy-foreground/30 text-navy-foreground hover:bg-navy-foreground/10">
-                  <Link to="/admin">
-                    Admin Portal
-                  </Link>
-                </Button>
+                {isAuthenticated ? (
+                  <Button size="lg" variant="secondary" asChild>
+                    <Link to={isAdmin ? "/admin" : "/chat"}>
+                      {isAdmin ? "Go to Dashboard" : "Start Investigating"} <ArrowRight className="w-5 h-5 ml-2" />
+                    </Link>
+                  </Button>
+                ) : (
+                  <>
+                    <Button size="lg" variant="secondary" asChild>
+                      <Link to="/register">
+                        Register as Authority <ArrowRight className="w-5 h-5 ml-2" />
+                      </Link>
+                    </Button>
+                    <Button size="lg" variant="outline" asChild className="border-navy-foreground/30 text-navy-foreground hover:bg-navy-foreground/10">
+                      <Link to="/login">
+                        Sign In
+                      </Link>
+                    </Button>
+                  </>
+                )}
               </div>
             </div>
           </div>
