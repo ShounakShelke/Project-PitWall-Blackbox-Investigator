@@ -155,13 +155,40 @@ def call_ollama(context, query):
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": f"CONTEXT:\n{context}\n\nQUESTION: {query}"}
         ],
-        "stream": False,
+        "stream": True,
         "options": {"temperature": 0}
     }
 
-    r = requests.post("http://localhost:11434/api/chat", json=payload, timeout=120)
-    r.raise_for_status()
-    return r.json()["message"]["content"]
+    print("--- Calling Blackbox AI Engine (Ollama)... [Generating Response] ---")
+    try:
+        full_response = ""
+        with requests.post("http://localhost:11434/api/chat", json=payload, stream=True, timeout=30) as r:
+            r.raise_for_status()
+            for line in r.iter_lines():
+                if line:
+                    body = json.loads(line)
+                    if "message" in body and "content" in body["message"]:
+                        chunk = body["message"]["content"]
+                        full_response += chunk
+                        # Visual feedback (dot per chunk) to show it's alive
+                        print(".", end="", flush=True)
+        
+        print("\n") # Newline after dots
+        return full_response
+    except requests.exceptions.ReadTimeout:
+        return json.dumps({
+            "answer": "The request to the AI engine timed out. The context might be too large or the system is under heavy load.",
+            "conclusion": "ERROR: AI Timeout",
+            "sources": [],
+            "confidence": 0.0
+        })
+    except Exception as e:
+        return json.dumps({
+            "answer": f"An error occurred: {str(e)}",
+            "conclusion": "ERROR: Engine Failure",
+            "sources": [],
+            "confidence": 0.0
+        })
 
 # =======================
 # CLI

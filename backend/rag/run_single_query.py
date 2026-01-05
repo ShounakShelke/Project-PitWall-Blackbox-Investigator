@@ -80,17 +80,17 @@ def retrieve(index, meta, query, top_k, min_score):
 def retrieve_all(query):
     manual_paras = retrieve(
         para_index, para_meta, query,
-        top_k=5, min_score=0.35
+        top_k=3, min_score=0.35
     )
 
     manual_tables = retrieve(
         table_index, table_meta, query,
-        top_k=4, min_score=0.30
+        top_k=2, min_score=0.30
     )
 
     fdr_events = retrieve(
         fdr_index, fdr_meta, query,
-        top_k=6, min_score=0.30
+        top_k=3, min_score=0.30
     )
 
     return manual_paras, manual_tables, fdr_events
@@ -153,18 +153,30 @@ def call_ollama(context, query):
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": f"CONTEXT:\n{context}\n\nQUESTION: {query}"}
         ],
-        "stream": False,
+        "stream": True,
         "options": {"temperature": 0}
     }
 
+    print("--- Calling Blackbox AI Engine (Ollama)... [Generating Response] ---")
     try:
-        r = requests.post("http://localhost:11434/api/chat", json=payload, timeout=120)
-        r.raise_for_status()
-        return r.json()["message"]["content"]
+        full_response = ""
+        with requests.post("http://localhost:11434/api/chat", json=payload, stream=True, timeout=30) as r:
+            r.raise_for_status()
+            for line in r.iter_lines():
+                if line:
+                    body = json.loads(line)
+                    if "message" in body and "content" in body["message"]:
+                        chunk = body["message"]["content"]
+                        full_response += chunk
+                        # Visual feedback (dot per chunk) to show it's alive
+                        print(".", end="", flush=True)
+        
+        print("\n") # Newline after dots
+        return full_response
     except Exception as e:
         import traceback
         traceback.print_exc()
-        return json.dumps({"error": str(e), "message": "Ollama call failed. Ensure Ollama is running."})
+        return json.dumps({"error": str(e), "message": "Ollama call failed or timed out. Ensure Ollama is running."})
 
 # =======================
 # MAIN
@@ -194,6 +206,7 @@ if __name__ == "__main__":
         )
 
     context = build_context(paras, tables, fdrs)
+    print(f"Context size: {len(context)} characters")
 
     print("\n==============================")
     print("ANALYSIS\n")

@@ -148,7 +148,7 @@ def cleanup_temporary_files():
     conn = get_connection()
     cursor = conn.cursor()
     
-    print("\n🧹 Cleaning up temporary data...")
+    print("\nCleaning up temporary data...")
     
     # 1. Clean raw_files
     cursor.execute("SELECT path FROM raw_files WHERE temporary = 1")

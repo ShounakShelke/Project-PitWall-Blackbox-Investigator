@@ -165,11 +165,15 @@ with open(INPUT_JSONL, "r", encoding="utf-8") as fin, \
 # ==================================================
 # BUILD FAISS INDEX (RAG)
 # ==================================================
-print("\n🔍 Building FDR FAISS index...")
-embeddings = embedder.encode(rag_texts, show_progress_bar=True)
+print("\nBuilding FDR FAISS index...")
+embeddings = embedder.encode(
+    rag_texts, 
+    show_progress_bar=True,
+    normalize_embeddings=True
+)
 embeddings = np.array(embeddings).astype("float32")
 
-index = faiss.IndexFlatL2(embeddings.shape[1])
+index = faiss.IndexFlatIP(embeddings.shape[1])
 index.add(embeddings)
 
 faiss.write_index(index, FAISS_INDEX_PATH)
