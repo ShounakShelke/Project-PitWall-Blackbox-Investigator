@@ -1,0 +1,14 @@
+[
+  {
+    "row_id": 0,
+    "timestamp": "2025-06-12T08:09:00Z",
+    "flight_case": "Stall Scenario",
+    "similarity_score": 0.1059
+  },
+  {
+    "row_id": 1,
+    "timestamp": "2025-06-12T08:09:30Z",
+    "flight_case": "Normal Flight",
+    "similarity_score": 0.1333
+  }
+]

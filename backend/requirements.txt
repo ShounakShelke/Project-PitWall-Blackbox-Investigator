@@ -1,0 +1,20 @@
+llama-index==0.10.30
+
+# FAISS vector store
+llama-index-vector-stores-faiss
+faiss-cpu
+
+# Local embeddings
+llama-index-embeddings-huggingface
+sentence-transformers
+torch
+
+# PDF + text processing
+pypdf
+nltk
+
+# Config / utils
+pyyaml
+
+# Compatibility (important for FAISS on Windows)
+numpy<2
