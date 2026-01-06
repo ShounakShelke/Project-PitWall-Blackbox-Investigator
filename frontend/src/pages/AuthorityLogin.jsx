@@ -48,17 +48,7 @@ const AuthorityLogin = () => {
     }
   };
 
-  const fillDemoCredentials = (type) => {
-    if (type === "admin") {
-      setEmail("admin@aeroinvestigator.gov");
-      setPassword("admin123");
-      setLoginType("admin");
-    } else {
-      setEmail("investigator@ntsb.gov");
-      setPassword("ntsb123");
-      setLoginType("authority");
-    }
-  };
+
 
   return (
     <div className="min-h-screen bg-background flex">
@@ -118,32 +108,7 @@ const AuthorityLogin = () => {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              {/* Demo Credentials */}
-              <div className="mb-6 p-4 rounded-lg bg-primary/5 border border-primary/20">
-                <p className="text-sm font-medium mb-3">Demo Credentials (Click to fill)</p>
-                <div className="flex gap-2">
-                  <Button 
-                    type="button" 
-                    variant="outline" 
-                    size="sm"
-                    onClick={() => fillDemoCredentials("authority")}
-                    className={loginType === "authority" ? "border-primary bg-primary/10" : ""}
-                  >
-                    <User className="w-3 h-3 mr-1" />
-                    Authority
-                  </Button>
-                  <Button 
-                    type="button" 
-                    variant="outline" 
-                    size="sm"
-                    onClick={() => fillDemoCredentials("admin")}
-                    className={loginType === "admin" ? "border-primary bg-primary/10" : ""}
-                  >
-                    <Shield className="w-3 h-3 mr-1" />
-                    Admin
-                  </Button>
-                </div>
-              </div>
+
 
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="space-y-2">
@@ -206,11 +171,7 @@ const AuthorityLogin = () => {
                 </Link>
               </div>
 
-              <div className="mt-4 p-4 rounded-lg bg-secondary/50 border border-border">
-                <p className="text-xs text-muted-foreground text-center">
-                  <strong>Demo Mode:</strong> Use the buttons above to quickly fill in demo credentials for testing.
-                </p>
-              </div>
+
             </CardContent>
           </Card>
         </div>

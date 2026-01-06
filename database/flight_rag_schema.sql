@@ -160,3 +160,46 @@ SELECT
 FROM manuals m
 LEFT JOIN chunks c ON m.manual_id = c.manual_id
 GROUP BY m.manual_id;
+
+-- =============================================================================
+-- USERS TABLE
+-- Authentication and User Management
+-- =============================================================================
+CREATE TABLE IF NOT EXISTS users (
+    user_id TEXT PRIMARY KEY,
+    email TEXT UNIQUE NOT NULL,
+    password_hash TEXT NOT NULL,
+    role TEXT NOT NULL,
+    name TEXT,
+    organization TEXT,
+    status TEXT DEFAULT 'pending',
+    created_at TEXT DEFAULT (datetime('now'))
+);
+
+-- =============================================================================
+-- INVESTIGATIONS TABLE
+-- Case management for flight anomalies
+-- =============================================================================
+CREATE TABLE IF NOT EXISTS investigations (
+    investigation_id TEXT PRIMARY KEY,
+    title TEXT,
+    flight_id TEXT,
+    user_id TEXT REFERENCES users(user_id),
+    status TEXT DEFAULT 'active',
+    aircraft_type TEXT,
+    created_at TEXT DEFAULT (datetime('now')),
+    updated_at TEXT DEFAULT (datetime('now'))
+);
+
+-- =============================================================================
+-- INVESTIGATION CHATS TABLE
+-- Chat history for investigations
+-- =============================================================================
+CREATE TABLE IF NOT EXISTS investigation_chats (
+    message_id INTEGER PRIMARY KEY,
+    investigation_id TEXT REFERENCES investigations(investigation_id) ON DELETE CASCADE,
+    sender_type TEXT,
+    content TEXT,
+    timestamp TEXT DEFAULT (datetime('now'))
+);
+

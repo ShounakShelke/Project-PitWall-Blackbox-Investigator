@@ -37,8 +37,10 @@ const Investigation = () => {
   const { id } = useParams();
   const [selectedAnomaly, setSelectedAnomaly] = useState(null);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [analysisData, setAnalysisData] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
 
-  // Mock flight data
+  // Flight data 
   const flightData = Array.from({ length: 60 }, (_, i) => ({
     time: i,
     timestamp: `11:14:${String(i).padStart(2, '0')}`,
@@ -48,44 +50,26 @@ const Investigation = () => {
     aoa: 3 + Math.random() * 2 + (i > 25 && i < 45 ? (i - 25) * 0.5 : 0)
   }));
 
-  const anomalies = [
-    {
-      id: 1,
-      type: "STALL_WARNING",
-      label: "Stall Warning",
-      confidence: 92,
-      startTime: "11:14:25",
-      endTime: "11:14:43",
-      startIndex: 25,
-      endIndex: 43,
-      channels: ["AoA", "IAS"],
-      description: "Erroneous stall warning triggered by AoA sensor discrepancy"
-    },
-    {
-      id: 2,
-      type: "SENSOR_FAILURE",
-      label: "Sensor Discrepancy",
-      confidence: 88,
-      startTime: "11:14:28",
-      endTime: "11:14:40",
-      startIndex: 28,
-      endIndex: 40,
-      channels: ["AoA"],
-      description: "Left AoA sensor showing 12° deviation from right sensor"
-    },
-    {
-      id: 3,
-      type: "ALTITUDE_DEVIATION",
-      label: "Altitude Loss",
-      confidence: 75,
-      startTime: "11:14:30",
-      endTime: "11:14:55",
-      startIndex: 30,
-      endIndex: 55,
-      channels: ["ALT"],
-      description: "Unplanned altitude deviation of 200ft during event"
+  useEffect(() => {
+    fetchAnalysis();
+  }, [id]);
+
+  const fetchAnalysis = async () => {
+    try {
+        const res = await fetch(`http://localhost:8000/investigations/${id}/analysis`);
+        if (res.ok) {
+            const data = await res.json();
+            setAnalysisData(data);
+        }
+    } catch (e) {
+        console.error("Failed to fetch analysis", e);
+    } finally {
+        setIsLoading(false);
     }
-  ];
+  };
+
+  const anomalies = analysisData?.anomalies || [];
+  const timelineEvents = analysisData?.timeline || [];
 
   const evidenceSnippets = [
     {
@@ -106,16 +90,6 @@ const Investigation = () => {
       similarity: "87%",
       excerpt: "Similar AoA sensor disagreement pattern observed during high-altitude cruise. Ice crystal accumulation on pitot tubes led to cascading sensor failures."
     }
-  ];
-
-  const timelineEvents = [
-    { time: "11:14:00", event: "Normal cruise FL350", type: "info" },
-    { time: "11:14:25", event: "Stall warning activates", type: "warning" },
-    { time: "11:14:28", event: "AoA sensor discrepancy detected", type: "anomaly" },
-    { time: "11:14:30", event: "Autopilot disconnect", type: "warning" },
-    { time: "11:14:35", event: "Crew takes manual control", type: "info" },
-    { time: "11:14:43", event: "Stall warning ceases", type: "success" },
-    { time: "11:14:55", event: "Normal flight resumed", type: "success" }
   ];
 
   const CustomTooltip = ({ active, payload, label }) => {
@@ -436,11 +410,13 @@ const Investigation = () => {
               </CardHeader>
               <CardContent>
                 <p className="text-sm text-muted-foreground leading-relaxed mb-4">
-                  The stall warning was triggered by an erroneous AoA sensor reading. The left AoA sensor showed a 12° discrepancy from the right sensor, likely due to ice crystal accumulation or mechanical failure. This pattern matches historic case AF447 with 87% similarity.
+                  {analysisData?.root_cause || "Analyzing flight parameters to determine root cause..."}
                 </p>
                 <div className="flex items-center justify-between text-xs">
                   <span className="text-muted-foreground">Confidence Level</span>
-                  <Badge className="bg-success/10 text-success border-success/20">High (92%)</Badge>
+                  <Badge className="bg-success/10 text-success border-success/20">
+                    {anomalies[0]?.confidence ? `High (${anomalies[0].confidence}%)` : "Pending"}
+                  </Badge>
                 </div>
               </CardContent>
             </Card>

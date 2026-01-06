@@ -43,7 +43,7 @@ import {
 } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 
-import { searchKnowledgeBase } from "@/lib/rag";
+
 
 const InvestigationChat = () => {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -90,32 +90,24 @@ const InvestigationChat = () => {
     e.preventDefault();
     if (!message.trim() || !activeInvestigation) return;
 
-    // Add user message
-    addMessage(activeInvestigation, {
-      type: "user",
-      content: message
-    });
-
-    const currentQuery = message; // Capture for closure
+    const currentMessage = message;
     setMessage("");
     setIsTyping(true);
 
-    // Get RAG response
+    // addMessage in context handles the API call to backend and subsequent assistant response
     try {
-      const response = await searchKnowledgeBase(currentQuery);
-      
-      setIsTyping(false);
-      addMessage(activeInvestigation, {
-        type: "assistant",
-        ...response
-      });
+        await addMessage(activeInvestigation, {
+          type: "user",
+          content: currentMessage
+        });
     } catch (error) {
-      console.error("RAG Error:", error);
-      setIsTyping(false);
-      addMessage(activeInvestigation, {
-        type: "assistant",
-        content: "I encountered an error analyzing that query. Please try again."
-      });
+        toast({
+            title: "Error",
+            description: "Failed to send message",
+            variant: "destructive"
+        });
+    } finally {
+        setIsTyping(false);
     }
   };
 

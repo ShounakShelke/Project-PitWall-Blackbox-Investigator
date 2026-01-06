@@ -18,7 +18,7 @@ import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
 
-// Protected route wrapper
+
 const ProtectedRoute = ({ children, requiredRole }) => {
   const { isAuthenticated, isLoading, user } = useAuth();
 
@@ -41,12 +41,9 @@ const ProtectedRoute = ({ children, requiredRole }) => {
   return children;
 };
 
-// Admin route wrapper
 const AdminRoute = ({ children }) => (
   <ProtectedRoute requiredRole="admin">{children}</ProtectedRoute>
 );
-
-// Authority route wrapper  
 const AuthorityRoute = ({ children }) => (
   <ProtectedRoute requiredRole="authority">{children}</ProtectedRoute>
 );
@@ -130,19 +127,23 @@ const AppRoutes = () => {
   );
 };
 
+import { ThemeProvider } from "./contexts/ThemeContext";
+
 const App = () => (
   <QueryClientProvider client={queryClient}>
-    <AuthProvider>
-      <InvestigationProvider>
-        <TooltipProvider>
-          <Toaster />
-          <Sonner />
-          <BrowserRouter>
-            <AppRoutes />
-          </BrowserRouter>
-        </TooltipProvider>
-      </InvestigationProvider>
-    </AuthProvider>
+    <ThemeProvider defaultTheme="light" storageKey="vite-ui-theme">
+      <AuthProvider>
+        <InvestigationProvider>
+          <TooltipProvider>
+            <Toaster />
+            <Sonner />
+            <BrowserRouter>
+              <AppRoutes />
+            </BrowserRouter>
+          </TooltipProvider>
+        </InvestigationProvider>
+      </AuthProvider>
+    </ThemeProvider>
   </QueryClientProvider>
 );
 

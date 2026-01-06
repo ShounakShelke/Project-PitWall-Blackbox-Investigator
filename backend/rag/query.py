@@ -15,34 +15,66 @@ INDEX_DIR = BASE_DIR / "rag_index"
 PARA_INDEX_PATH = INDEX_DIR / "index.faiss"
 PARA_META_PATH  = INDEX_DIR / "metadata.json"
 
-TABLE_INDEX_PATH = INDEX_DIR / "table_index.faiss"
-TABLE_META_PATH  = INDEX_DIR / "table_metadata.json"
+# ---- NEW FDR RAG ----
+FDR_INDEX_PATH   = INDEX_DIR / "fdr_index.faiss"
+FDR_META_PATH    = INDEX_DIR / "fdr_metadata.json"
 
 # =======================
 # LOAD INDICES + METADATA
 # =======================
 
-# Paragraphs
-para_index = faiss.read_index(str(PARA_INDEX_PATH))
-with PARA_META_PATH.open(encoding="utf-8") as f:
-    para_meta = json.load(f)
+class RAGState:
+    def __init__(self):
+        self.para_index = None
+        self.para_meta = []
+        self.table_index = None
+        self.table_meta = []
+        self.fdr_index = None
+        self.fdr_meta = []
+        self.embed_model = None
 
-# Tables
-table_index = faiss.read_index(str(TABLE_INDEX_PATH))
-with TABLE_META_PATH.open(encoding="utf-8") as f:
-    table_meta = json.load(f)
+state = RAGState()
 
-print(f"Paragraph index loaded | {para_index.ntotal} vectors")
-print(f"Table index loaded     | {table_index.ntotal} rows")
+def load_indices():
+    print("Loading RAG indices...")
+    # Paragraphs
+    if PARA_INDEX_PATH.exists() and PARA_META_PATH.exists():
+        state.para_index = faiss.read_index(str(PARA_INDEX_PATH))
+        with PARA_META_PATH.open(encoding="utf-8") as f:
+            state.para_meta = json.load(f)
+    else:
+        print("Warning: Paragraph index not found.")
 
-embed_model = SentenceTransformer("sentence-transformers/all-mpnet-base-v2")
+    # Tables
+    if TABLE_INDEX_PATH.exists() and TABLE_META_PATH.exists():
+        state.table_index = faiss.read_index(str(TABLE_INDEX_PATH))
+        with TABLE_META_PATH.open(encoding="utf-8") as f:
+            state.table_meta = json.load(f)
+
+    # FDR
+    if FDR_INDEX_PATH.exists() and FDR_META_PATH.exists():
+        state.fdr_index = faiss.read_index(str(FDR_INDEX_PATH))
+        with FDR_META_PATH.open(encoding="utf-8") as f:
+            state.fdr_meta = json.load(f)
+
+    if state.embed_model is None:
+        state.embed_model = SentenceTransformer("sentence-transformers/all-mpnet-base-v2")
+
+# Initial load
+load_indices()
+
+def reload_indices():
+    load_indices()
 
 # =======================
 # RETRIEVAL
 # =======================
 
 def retrieve_from_index(index, meta, query, top_k, min_score):
-    q_emb = embed_model.encode(
+    if index is None:
+        return []
+
+    q_emb = state.embed_model.encode(
         [query],
         normalize_embeddings=True
     ).astype("float32")
@@ -57,7 +89,8 @@ def retrieve_from_index(index, meta, query, top_k, min_score):
         results.append({
             "chunk_id": meta[idx].get("chunk_id", f"IDX-{idx}"),
             "text": meta[idx].get("text", ""),
-            "score": float(score)
+            "score": float(score),
+            "meta": meta[idx]
         })
 
     return results
@@ -65,22 +98,27 @@ def retrieve_from_index(index, meta, query, top_k, min_score):
 
 def retrieve_all(query):
     paragraphs = retrieve_from_index(
-        para_index, para_meta, query,
+        state.para_index, state.para_meta, query,
         top_k=5, min_score=0.35
     )
 
     tables = retrieve_from_index(
-        table_index, table_meta, query,
+        state.table_index, state.table_meta, query,
         top_k=4, min_score=0.30
     )
 
-    return paragraphs, tables
+    fdr_events = retrieve_from_index(
+        state.fdr_index, state.fdr_meta, query,
+        top_k=6, min_score=0.30
+    )
+
+    return paragraphs, tables, fdr_events
 
 # =======================
 # BUILD CONTEXT
 # =======================
 
-def build_context(paragraphs, tables):
+def build_context(paragraphs, tables, fdr_events):
     blocks = []
 
     if paragraphs:
@@ -96,6 +134,14 @@ def build_context(paragraphs, tables):
             blocks.append(
                 f"[{t['chunk_id']} | score={t['score']:.3f}]\n{t['text']}"
             )
+            
+    if fdr_events:
+        blocks.append("\n### FDR EVENT EVIDENCE")
+        for f in fdr_events:
+            meta = f["meta"]
+            blocks.append(
+                f"[time={meta.get('timestamp')} | case={meta.get('flight_case')} | score={f['score']:.3f}]"
+            )
 
     return "\n\n".join(blocks)
 
@@ -104,23 +150,26 @@ def build_context(paragraphs, tables):
 # =======================
 
 def call_ollama(context, query):
+    system_prompt = (
+        "You are Blackbox AI — the offline Aircraft Intelligence RAG agent. "
+        "Your job: provide accurate, reproducible retrieval-augmented answers using ONLY provided local context. "
+        "Rules:\n"
+        "1) Use the provided evidence (Manual Paragraphs, Tables, FDR events).\n"
+        "2) Return EXACTLY a JSON object with: answer, conclusion, sources, confidence.\n"
+        "3) answer: concise synthesis (<= 300 words).\n"
+        "4) conclusion: one-line summary/action.\n"
+        "5) sources: list of {\"type\": \"manual_chunk\", \"chunk_id\": ..., \"pages\": ...} or {\"type\": \"flight\", \"flight_id\": ...}.\n"
+        "6) confidence: 0.0 to 1.0.\n"
+        "7) If ambiguous, list conflicting IDs and say 'Ambiguity: consult section X.Y'.\n"
+        "8) Format JSON ONLY. No preamble."
+    )
+
     payload = {
         "model": "llama3:latest",
+        "format": "json",
         "messages": [
-            {
-                "role": "system",
-                "content": (
-                    "You are an aviation safety investigator. "
-                    "Use ONLY the provided evidence. "
-                    "Correlate parameters and numeric thresholds. "
-                    "If evidence is insufficient, say INSUFFICIENT EVIDENCE. "
-                    "Do not guess."
-                )
-            },
-            {
-                "role": "user",
-                "content": f"{context}\n\nQUESTION:\n{query}"
-            }
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": f"CONTEXT:\n{context}\n\nQUESTION: {query}"}
         ],
         "stream": False,
         "options": {"temperature": 0}
@@ -132,7 +181,10 @@ def call_ollama(context, query):
         timeout=120
     )
     r.raise_for_status()
-    return r.json()["message"]["content"].strip()
+    # Ollama returns "message": {"content": "..."} where content is a JSON string
+    content_str = r.json()["message"]["content"].strip()
+    return content_str
+
 
 # =======================
 # CLI

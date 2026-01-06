@@ -13,7 +13,7 @@ import sqlite3
 from pathlib import Path
 
 # Default database path
-DEFAULT_DB_PATH = Path(__file__).resolve().parent.parent / "data" / "flight_rag.db"
+DEFAULT_DB_PATH = Path(__file__).resolve().parent.parent.parent / "data" / "flight_rag.db"
 
 # Performance PRAGMAs
 PRAGMAS = [
@@ -41,7 +41,7 @@ def init_db(db_path: str = None, timeout: int = 30) -> sqlite3.Connection:
     # Ensure parent directory exists
     Path(db_path).parent.mkdir(parents=True, exist_ok=True)
     
-    conn = sqlite3.connect(db_path, timeout=timeout)
+    conn = sqlite3.connect(db_path, timeout=timeout, check_same_thread=False)
     conn.row_factory = sqlite3.Row  # Enable column access by name
     
     # Apply performance PRAGMAs
@@ -58,7 +58,7 @@ def ensure_schema(conn: sqlite3.Connection) -> None:
     Args:
         conn: Active database connection
     """
-    schema_path = Path(__file__).resolve().parent.parent / "schema" / "flight_rag_schema.sql"
+    schema_path = Path(__file__).resolve().parent.parent.parent / "database" / "flight_rag_schema.sql"
     
     if schema_path.exists():
         schema_sql = schema_path.read_text(encoding="utf-8")
@@ -67,6 +67,40 @@ def ensure_schema(conn: sqlite3.Connection) -> None:
         # Inline minimal schema if file not found
         conn.executescript(MINIMAL_SCHEMA)
     
+    conn.commit()
+    seed_users(conn)
+
+def seed_users(conn: sqlite3.Connection) -> None:
+    """Seed default demo users if they don't exist, and ensure they have hashed passwords."""
+    import bcrypt
+    
+    def hash_pwd(pwd):
+        return bcrypt.hashpw(pwd.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
+
+    users = [
+        ("auth-001", "admin@aeroinvestigator.gov", "admin123", "admin", "System Administrator", "AeroInvestigator HQ", "active"),
+        ("auth-002", "investigator@ntsb.gov", "ntsb123", "authority", "Dr. John Smith", "NTSB (USA)", "active")
+    ]
+    
+    for uid, email, pwd, role, name, org, status in users:
+        cursor = conn.execute("SELECT password_hash FROM users WHERE email = ?", (email,))
+        row = cursor.fetchone()
+        
+        if row:
+            # Check if password is not hashed (bcrypt hashes start with $2)
+            if not row[0].startswith("$2b$"):
+                new_hash = hash_pwd(pwd)
+                conn.execute("UPDATE users SET password_hash = ? WHERE email = ?", (new_hash, email))
+                print(f"Updated user {email} to hashed password.")
+        else:
+            try:
+                conn.execute(
+                    "INSERT INTO users (user_id, email, password_hash, role, name, organization, status) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                    (uid, email, hash_pwd(pwd), role, name, org, status)
+                )
+                print(f"Seeded user {email}")
+            except sqlite3.IntegrityError:
+                pass
     conn.commit()
 
 

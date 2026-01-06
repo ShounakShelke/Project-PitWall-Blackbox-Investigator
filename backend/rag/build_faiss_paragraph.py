@@ -4,56 +4,57 @@ import faiss
 from sentence_transformers import SentenceTransformer
 from pathlib import Path
 
-#CHUNKS_PATH = r"data\chunks\table_chunks.jsonl"
-CHUNKS_PATH = r"data\chunks\paragraph_chunks.jsonl"
-OUT_DIR = "rag_index"
+def rebuild_para_index(chunks_path=None, out_dir=None):
+    if chunks_path is None:
 
-Path(OUT_DIR).mkdir(exist_ok=True)
+        base_dir = Path(__file__).resolve().parent.parent.parent
+        chunks_path = base_dir / "data" / "chunks" / "paragraph_chunks.jsonl"
+    else:
+        chunks_path = Path(chunks_path)
+        
+    if out_dir is None:
+        out_dir = Path(__file__).resolve().parent.parent.parent / "rag_index"
+    else:
+        out_dir = Path(out_dir)
 
-texts = []
-metas = []
+    out_dir.mkdir(exist_ok=True, parents=True)
 
-with open(CHUNKS_PATH, encoding="utf-8") as f:
-    for line_no, line in enumerate(f, start=1):
-        line = line.strip()
-        if not line:
-            continue
+    texts = []
+    metas = []
 
-        c = json.loads(line)
+    if not chunks_path.exists():
+        print(f"Chunks path {chunks_path} not found.")
+        return False
 
-        if "text" not in c:
-            continue
+    with open(chunks_path, encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if not line: continue
+            c = json.loads(line)
+            if "text" not in c: continue
+            text = c["text"].strip()
+            if len(text) < 40: continue # Lowered threshold for more flexibility
+            texts.append(text)
+            metas.append(c)
 
-        text = c["text"].strip()
-        if len(text) < 80:
-            continue
+    print(f"Paragraph chunks found: {len(texts)}")
+    if not texts: return False
 
-        texts.append(text)
-        metas.append(c)
+    model = SentenceTransformer("sentence-transformers/all-mpnet-base-v2")
+    embeddings = model.encode(texts, batch_size=32, normalize_embeddings=True)
+    embeddings = np.asarray(embeddings, dtype="float32")
 
-print(f"Paragraph chunks found: {len(texts)}")
+    dim = embeddings.shape[1]
+    index = faiss.IndexFlatIP(dim)
+    index.add(embeddings)
 
-if not texts:
-    raise RuntimeError("No paragraph chunks found")
+    faiss.write_index(index, str(out_dir / "index.faiss"))
+    with open(out_dir / "metadata.json", "w", encoding="utf-8") as f:
+        json.dump(metas, f, ensure_ascii=False, indent=2)
 
-model = SentenceTransformer("sentence-transformers/all-mpnet-base-v2")
+    print("FAISS index built successfully")
+    return True
 
-embeddings = model.encode(
-    texts,
-    batch_size=32,
-    show_progress_bar=True,
-    normalize_embeddings=True
-)
+if __name__ == "__main__":
+    rebuild_para_index()
 
-embeddings = np.asarray(embeddings, dtype="float32")
-
-dim = embeddings.shape[1]
-index = faiss.IndexFlatIP(dim)
-index.add(embeddings)
-
-faiss.write_index(index, f"{OUT_DIR}/index.faiss")
-
-with open(f"{OUT_DIR}/metadata.json", "w", encoding="utf-8") as f:
-    json.dump(metas, f, ensure_ascii=False, indent=2)
-
-print("FAISS index built successfully")

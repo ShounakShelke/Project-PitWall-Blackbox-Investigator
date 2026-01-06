@@ -1,9 +1,10 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   Plane,
   Upload as UploadIcon,
@@ -14,9 +15,15 @@ import {
   ArrowRight,
   Table,
   X,
-  RefreshCw
+  RefreshCw,
+  Clock,
+  Search,
+  FileSearch
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+
+import { useInvestigation } from "@/contexts/InvestigationContext";
+import { useAuth } from "@/contexts/AuthContext";
 
 const Upload = () => {
   const [file, setFile] = useState(null);
@@ -27,6 +34,43 @@ const Upload = () => {
   const [validationResults, setValidationResults] = useState(null);
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { createInvestigation } = useInvestigation();
+  const { user } = useAuth();
+
+  const [recentUploads, setRecentUploads] = useState([]);
+  const [viewingFile, setViewingFile] = useState(null);
+  const [fileContent, setFileContent] = useState(null);
+
+  const API_URL = "http://localhost:8000";
+
+  useEffect(() => {
+    fetchRecentUploads();
+  }, []);
+
+  const fetchRecentUploads = async () => {
+    try {
+        const res = await fetch(`${API_URL}/uploads`);
+        if (res.ok) {
+            const data = await res.json();
+            setRecentUploads(data);
+        }
+    } catch (e) {
+        console.error("Failed to fetch recent uploads", e);
+    }
+  };
+
+  const handleViewContent = async (fileId) => {
+    try {
+        const res = await fetch(`${API_URL}/uploads/${fileId}/content`);
+        if (res.ok) {
+            const data = await res.json();
+            setFileContent(data);
+            setViewingFile(recentUploads.find(u => u.id === fileId));
+        }
+    } catch (e) {
+        toast({ title: "Error", description: "Could not fetch file content", variant: "destructive" });
+    }
+  };
 
   // Mock sample data preview
   const sampleData = [
@@ -52,12 +96,12 @@ const Upload = () => {
     setIsDragging(false);
     
     const droppedFile = e.dataTransfer.files[0];
-    if (droppedFile && droppedFile.name.endsWith('.csv')) {
+    if (droppedFile && (droppedFile.name.endsWith('.csv') || droppedFile.name.endsWith('.json') || droppedFile.name.endsWith('.jsonl'))) {
       processFile(droppedFile);
     } else {
       toast({
         title: "Invalid File",
-        description: "Please upload a CSV file.",
+        description: "Please upload a CSV, JSON, or JSONL file.",
         variant: "destructive"
       });
     }
@@ -70,46 +114,65 @@ const Upload = () => {
     }
   };
 
-  const processFile = (selectedFile) => {
+  const processFile = async (selectedFile) => {
     setFile(selectedFile);
-    setUploadProgress(0);
+    setUploadProgress(10);
     
-    // Simulate upload progress
-    const interval = setInterval(() => {
-      setUploadProgress(prev => {
-        if (prev >= 100) {
-          clearInterval(interval);
-          // Simulate validation
-          setValidationResults({
-            status: "success",
-            warnings: ["Timestamp gap detected between rows 234-235 (> 5 seconds)"],
-            errors: [],
-            columns: ["timestamp", "ias", "alt", "pitch", "roll", "n1", "aoa"],
-            rowCount: 12450
-          });
-          return 100;
+    const formData = new FormData();
+    formData.append("file", selectedFile);
+
+    try {
+        const res = await fetch(`${API_URL}/uploads`, {
+            method: "POST",
+            body: formData
+        });
+
+        if (res.ok) {
+            const data = await res.json();
+            setUploadProgress(100);
+            if (data.validation) {
+                setValidationResults(data.validation);
+            }
+            fetchRecentUploads();
+        } else {
+             setUploadProgress(0);
+             toast({ title: "Upload Failed", variant: "destructive" });
         }
-        return prev + 10;
-      });
-    }, 200);
+    } catch (e) {
+        setUploadProgress(0);
+        console.error(e);
+        toast({ title: "Upload Error", description: "Could not connect to backend.", variant: "destructive" });
+    }
   };
 
-  const handleAnalyze = () => {
+  const handleAnalyze = async () => {
     setIsAnalyzing(true);
     
-    // Simulate analysis
-    setTimeout(() => {
-      setIsAnalyzing(false);
-      setAnalysisComplete(true);
-      toast({
-        title: "Analysis Complete",
-        description: "3 anomalies detected. Redirecting to investigation view."
-      });
-      
-      setTimeout(() => {
-        navigate("/investigation/new");
-      }, 1500);
-    }, 3000);
+    try {
+        const flightId = file.name.split('.')[0] || "FL-UNKNOWN";
+        const inv = await createInvestigation(
+            `Analysis of ${file.name}`,
+            flightId, 
+            "Unknown Type",
+            user?.id || "auth-001"
+        );
+        
+        setIsAnalyzing(false);
+        setAnalysisComplete(true);
+        
+        if (inv) {
+            toast({
+                title: "Analysis Started",
+                description: "Redirecting to investigation view."
+            });
+            setTimeout(() => {
+                navigate(`/investigation/${inv.id}`);
+            }, 1000);
+        }
+    } catch (e) {
+        setIsAnalyzing(false);
+        toast({ title: "Analysis Failed", variant: "destructive" });
+    }
   };
 
   const resetUpload = () => {
@@ -153,40 +216,79 @@ const Upload = () => {
 
         {/* Upload Area */}
         {!file && (
-          <Card 
-            className={`border-2 border-dashed transition-colors ${
-              isDragging ? 'border-primary bg-primary/5' : 'border-border'
-            }`}
-            onDragOver={handleDragOver}
-            onDragLeave={handleDragLeave}
-            onDrop={handleDrop}
-          >
-            <CardContent className="py-16">
-              <div className="text-center">
-                <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-4">
-                  <UploadIcon className="w-8 h-8 text-primary" />
+          <div className="space-y-8">
+            <Card 
+                className={`border-2 border-dashed transition-all hover:border-primary/50 ${
+                isDragging ? 'border-primary bg-primary/5' : 'border-border'
+                }`}
+                onDragOver={handleDragOver}
+                onDragLeave={handleDragLeave}
+                onDrop={handleDrop}
+            >
+                <CardContent className="py-16">
+                <div className="text-center">
+                    <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-4">
+                    <UploadIcon className="w-8 h-8 text-primary" />
+                    </div>
+                    <h3 className="text-xl font-semibold mb-2">
+                    Ingest Flight Data (JSON, JSONL, CSV)
+                    </h3>
+                    <p className="text-muted-foreground mb-6 max-w-sm mx-auto">
+                    Drag flight logs here or browse to import into the investigator vault.
+                    </p>
+                    <input
+                    type="file"
+                    accept=".csv,.json,.jsonl"
+                    onChange={handleFileSelect}
+                    className="hidden"
+                    id="file-upload"
+                    />
+                    <Button asChild size="lg" className="px-8">
+                        <label htmlFor="file-upload" className="cursor-pointer">
+                            Browse Files
+                        </label>
+                    </Button>
                 </div>
-                <h3 className="text-xl font-semibold mb-2">
-                  Drag & Drop Flight Data (FDR CSV)
-                </h3>
-                <p className="text-muted-foreground mb-6">
-                  or click to browse your local filesystem
-                </p>
-                <input
-                  type="file"
-                  accept=".csv"
-                  onChange={handleFileSelect}
-                  className="hidden"
-                  id="file-upload"
-                />
-                <Button asChild>
-                  <label htmlFor="file-upload" className="cursor-pointer">
-                    Select CSV File
-                  </label>
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
+                </CardContent>
+            </Card>
+
+            {/* Recent Uploads */}
+            <div>
+                <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
+                    <Clock className="w-5 h-5 text-primary" />
+                    Recently Ingested Data
+                </h2>
+                <div className="grid gap-4">
+                    {recentUploads.length === 0 ? (
+                        <p className="text-muted-foreground italic">No data ingested yet.</p>
+                    ) : (
+                        recentUploads.map((u) => (
+                            <Card key={u.id} className="hover:bg-secondary/10 transition-colors">
+                                <CardContent className="p-4 flex items-center justify-between">
+                                    <div className="flex items-center gap-3">
+                                        <div className="w-10 h-10 rounded bg-primary/5 flex items-center justify-center text-primary">
+                                            {u.file_type === 'csv' ? <FileText className="w-5 h-5" /> : <Plane className="w-5 h-5" />}
+                                        </div>
+                                        <div>
+                                            <p className="font-medium text-sm">{u.filename}</p>
+                                            <p className="text-xs text-muted-foreground">
+                                                {new Date(u.created_at).toLocaleString()} • {u.file_type.toUpperCase()}
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <div className="flex gap-2">
+                                        <Button variant="outline" size="sm" onClick={() => handleViewContent(u.id)}>
+                                            <Search className="w-4 h-4 mr-2" />
+                                            Explore
+                                        </Button>
+                                    </div>
+                                </CardContent>
+                            </Card>
+                        ))
+                    )}
+                </div>
+            </div>
+          </div>
         )}
 
         {/* File Processing */}
@@ -385,10 +487,43 @@ const Upload = () => {
               </div>
               <h3 className="text-xl font-semibold mb-2">Analysis Complete!</h3>
               <p className="text-muted-foreground mb-4">
-                3 anomalies detected. Redirecting to investigation view...
+                Patterns identified. Redirecting to investigation view...
               </p>
             </CardContent>
           </Card>
+        )}
+
+        {/* Data Content Modal */}
+        {viewingFile && fileContent && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm">
+                <Card className="w-full max-w-4xl max-h-[80vh] flex flex-col shadow-2xl">
+                    <CardHeader className="flex flex-row items-center justify-between border-b shrink-0">
+                        <div>
+                            <CardTitle>{viewingFile.filename}</CardTitle>
+                            <CardDescription>
+                                Raw data explorer (First {Array.isArray(fileContent) ? fileContent.length : 1} records)
+                            </CardDescription>
+                        </div>
+                        <Button variant="ghost" size="icon" onClick={() => { setViewingFile(null); setFileContent(null); }}>
+                            <X className="w-4 h-4" />
+                        </Button>
+                    </CardHeader>
+                    <CardContent className="overflow-hidden p-0">
+                        <ScrollArea className="h-[50vh]">
+                            <div className="p-6">
+                                <pre className="bg-secondary/50 p-4 rounded-lg text-xs font-mono overflow-x-auto">
+                                    {JSON.stringify(fileContent, null, 2)}
+                                </pre>
+                            </div>
+                        </ScrollArea>
+                    </CardContent>
+                    <CardFooter className="border-t py-4 shrink-0">
+                        <Button className="w-full" onClick={() => { setViewingFile(null); setFileContent(null); }}>
+                            Close Explorer
+                        </Button>
+                    </CardFooter>
+                </Card>
+            </div>
         )}
       </main>
     </div>

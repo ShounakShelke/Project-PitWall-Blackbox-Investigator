@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -7,6 +7,7 @@ import { Switch } from "@/components/ui/switch";
 import { Slider } from "@/components/ui/slider";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
+import { useTheme } from "@/contexts/ThemeContext";
 import {
   Plane,
   ArrowLeft,
@@ -23,11 +24,28 @@ import {
 } from "lucide-react";
 
 const Settings = () => {
-  const [darkMode, setDarkMode] = useState(false);
-  const [offlineMode, setOfflineMode] = useState(true);
-  const [temperature, setTemperature] = useState([0.7]);
-  const [maxContext, setMaxContext] = useState([4096]);
-  const [reportTemplate, setReportTemplate] = useState("concise");
+  const { theme, setTheme } = useTheme();
+  
+  const [offlineMode, setOfflineMode] = useState(() => JSON.parse(localStorage.getItem("aero_offline") || "true"));
+  const [temperature, setTemperature] = useState(() => [parseFloat(localStorage.getItem("aero_temp") || "0.7")]);
+  const [maxContext, setMaxContext] = useState(() => [parseInt(localStorage.getItem("aero_context") || "4096")]);
+  const [reportTemplate, setReportTemplate] = useState(() => localStorage.getItem("aero_template") || "concise");
+
+  useEffect(() => {
+    localStorage.setItem("aero_offline", JSON.stringify(offlineMode));
+  }, [offlineMode]);
+
+  useEffect(() => {
+    localStorage.setItem("aero_temp", temperature[0].toString());
+  }, [temperature]);
+
+  useEffect(() => {
+    localStorage.setItem("aero_context", maxContext[0].toString());
+  }, [maxContext]);
+
+  useEffect(() => {
+    localStorage.setItem("aero_template", reportTemplate);
+  }, [reportTemplate]);
 
   const storageInfo = {
     used: 2.4,
@@ -72,7 +90,7 @@ const Settings = () => {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                {darkMode ? <Moon className="w-5 h-5" /> : <Sun className="w-5 h-5" />}
+                {theme === 'dark' ? <Moon className="w-5 h-5" /> : <Sun className="w-5 h-5" />}
                 Appearance
               </CardTitle>
               <CardDescription>Customize the look and feel of the application</CardDescription>
@@ -87,8 +105,8 @@ const Settings = () => {
                 </div>
                 <Switch
                   id="dark-mode"
-                  checked={darkMode}
-                  onCheckedChange={setDarkMode}
+                  checked={theme === 'dark'}
+                  onCheckedChange={(checked) => setTheme(checked ? 'dark' : 'light')}
                 />
               </div>
             </CardContent>
