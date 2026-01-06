@@ -86,21 +86,29 @@ def seed_users(conn: sqlite3.Connection) -> None:
         cursor = conn.execute("SELECT password_hash FROM users WHERE email = ?", (email,))
         row = cursor.fetchone()
         
+        needs_update = False
         if row:
-            # Check if password is not hashed (bcrypt hashes start with $2)
-            if not row[0].startswith("$2b$"):
-                new_hash = hash_pwd(pwd)
-                conn.execute("UPDATE users SET password_hash = ? WHERE email = ?", (new_hash, email))
-                print(f"Updated user {email} to hashed password.")
+            stored_hash = row[0]
+            # Check if password is not a valid bcrypt hash
+            if not (stored_hash.startswith("$2") and len(stored_hash) >= 59):
+                needs_update = True
         else:
-            try:
-                conn.execute(
-                    "INSERT INTO users (user_id, email, password_hash, role, name, organization, status) VALUES (?, ?, ?, ?, ?, ?, ?)",
-                    (uid, email, hash_pwd(pwd), role, name, org, status)
-                )
-                print(f"Seeded user {email}")
-            except sqlite3.IntegrityError:
-                pass
+            needs_update = True
+
+        if needs_update:
+            new_hash = hash_pwd(pwd)
+            if row:
+                conn.execute("UPDATE users SET password_hash = ? WHERE email = ?", (new_hash, email))
+                print(f"Updated user {email} to valid hashed password.")
+            else:
+                try:
+                    conn.execute(
+                        "INSERT INTO users (user_id, email, password_hash, role, name, organization, status) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                        (uid, email, new_hash, role, name, org, status)
+                    )
+                    print(f"Seeded user {email}")
+                except sqlite3.IntegrityError:
+                    pass
     conn.commit()
 
 

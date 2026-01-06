@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -372,29 +372,43 @@ const Investigation = () => {
               </TabsContent>
 
               <TabsContent value="timeline" className="mt-4">
-                <Card>
-                  <CardContent className="pt-4">
-                    <div className="relative">
-                      {timelineEvents.map((event, index) => (
-                        <div key={index} className="flex gap-3 pb-4 last:pb-0">
-                          <div className="flex flex-col items-center">
-                            <div className={`w-3 h-3 rounded-full ${
+                <Card className="border-border/50 shadow-inner bg-secondary/10">
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-sm font-bold flex items-center gap-2">
+                      <Clock className="w-4 h-4 text-primary" />
+                      Sequential Event Log
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="pt-2">
+                    <ScrollArea className="h-[400px] pr-4">
+                      <div className="relative ml-2 border-l-2 border-primary/20 pl-6 space-y-6 py-2">
+                        {timelineEvents.map((event, index) => (
+                          <div key={index} className="relative">
+                            <div className={`absolute -left-[31px] w-4 h-4 rounded-full border-2 border-background ${
                               event.type === 'anomaly' ? 'bg-anomaly' :
                               event.type === 'warning' ? 'bg-warning' :
                               event.type === 'success' ? 'bg-success' :
-                              'bg-muted-foreground'
-                            }`} />
-                            {index < timelineEvents.length - 1 && (
-                              <div className="w-px flex-1 bg-border mt-1" />
-                            )}
+                              'bg-primary'
+                            } shadow-sm z-10`} />
+                            
+                            <div className="flex flex-col gap-1">
+                              <div className="flex items-center gap-2">
+                                <span className="text-[10px] font-mono font-bold bg-secondary px-1.5 py-0.5 rounded text-muted-foreground border border-border/50">
+                                  {event.time}
+                                </span>
+                                <Badge variant="outline" className={`text-[10px] uppercase px-1 h-4 ${
+                                  event.type === 'anomaly' ? 'text-anomaly border-anomaly/20 bg-anomaly/5' :
+                                  'text-muted-foreground border-border bg-secondary/20'
+                                }`}>
+                                  {event.type}
+                                </Badge>
+                              </div>
+                              <p className="text-sm font-medium leading-tight">{event.event}</p>
+                            </div>
                           </div>
-                          <div className="flex-1 pb-2">
-                            <p className="text-xs text-muted-foreground">{event.time}</p>
-                            <p className="text-sm">{event.event}</p>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
+                        ))}
+                      </div>
+                    </ScrollArea>
                   </CardContent>
                 </Card>
               </TabsContent>

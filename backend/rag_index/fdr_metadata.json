@@ -1,14 +1,1202 @@
 [
   {
-    "row_id": 0,
-    "timestamp": "2025-06-12T08:09:00Z",
-    "flight_case": "Stall Scenario",
-    "similarity_score": 0.1059
+    "timestamp": "2025-02-17T06:00:00Z",
+    "flight_case": "Autopilot Anomaly",
+    "text": "Time 2025-02-17T06:00:00Z: Autopilot Anomaly. IAS 1kt, Alt 0ft, Pitch 0deg."
   },
   {
-    "row_id": 1,
-    "timestamp": "2025-06-12T08:09:30Z",
+    "timestamp": "2025-02-17T06:00:30Z",
+    "flight_case": "Autopilot Anomaly",
+    "text": "Time 2025-02-17T06:00:30Z: Autopilot Anomaly. IAS 3kt, Alt 3ft, Pitch 1.2deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:01:00Z",
     "flight_case": "Normal Flight",
-    "similarity_score": 0.1333
+    "text": "Time 2025-02-17T06:01:00Z: Normal Flight. IAS 5kt, Alt 14ft, Pitch 2.28deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:01:30Z",
+    "flight_case": "Unreliable Airspeed",
+    "text": "Time 2025-02-17T06:01:30Z: Unreliable Airspeed. IAS 9kt, Alt 41ft, Pitch 3.25deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:02:00Z",
+    "flight_case": "Unreliable Airspeed",
+    "text": "Time 2025-02-17T06:02:00Z: Unreliable Airspeed. IAS 13kt, Alt 90ft, Pitch 4.13deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:02:30Z",
+    "flight_case": "Unreliable Airspeed",
+    "text": "Time 2025-02-17T06:02:30Z: Unreliable Airspeed. IAS 18kt, Alt 166ft, Pitch 4.71deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:03:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T06:03:00Z: Normal Flight. IAS 23kt, Alt 275ft, Pitch 5.24deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:03:30Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T06:03:30Z: Normal Flight. IAS 29kt, Alt 422ft, Pitch 5.72deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:04:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T06:04:00Z: Normal Flight. IAS 35kt, Alt 615ft, Pitch 6.15deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:04:30Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T06:04:30Z: Normal Flight. IAS 42kt, Alt 857ft, Pitch 6.53deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:05:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T06:05:00Z: Normal Flight. IAS 49kt, Alt 1155ft, Pitch 6.88deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:05:30Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T06:05:30Z: Normal Flight. IAS 56kt, Alt 1512ft, Pitch 7.19deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:06:00Z",
+    "flight_case": "Autopilot Anomaly",
+    "text": "Time 2025-02-17T06:06:00Z: Autopilot Anomaly. IAS 64kt, Alt 1932ft, Pitch 7.47deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:06:30Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T06:06:30Z: Normal Flight. IAS 71kt, Alt 2420ft, Pitch 7.72deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:07:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T06:07:00Z: Normal Flight. IAS 79kt, Alt 2978ft, Pitch 7.95deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:07:30Z",
+    "flight_case": "Autopilot Anomaly",
+    "text": "Time 2025-02-17T06:07:30Z: Autopilot Anomaly. IAS 88kt, Alt 3609ft, Pitch 8.16deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:08:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T06:08:00Z: Normal Flight. IAS 96kt, Alt 4316ft, Pitch 8.34deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:08:30Z",
+    "flight_case": "Autopilot Anomaly",
+    "text": "Time 2025-02-17T06:08:30Z: Autopilot Anomaly. IAS 105kt, Alt 5101ft, Pitch 8.51deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:09:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T06:09:00Z: Normal Flight. IAS 113kt, Alt 5965ft, Pitch 8.66deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:09:30Z",
+    "flight_case": "Unreliable Airspeed",
+    "text": "Time 2025-02-17T06:09:30Z: Unreliable Airspeed. IAS 122kt, Alt 6910ft, Pitch 8.79deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:10:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T06:10:00Z: Normal Flight. IAS 131kt, Alt 7937ft, Pitch 8.91deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:10:30Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T06:10:30Z: Normal Flight. IAS 140kt, Alt 9048ft, Pitch 9.02deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:11:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T06:11:00Z: Normal Flight. IAS 149kt, Alt 10242ft, Pitch 9.12deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:11:30Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T06:11:30Z: Normal Flight. IAS 158kt, Alt 11453ft, Pitch 8.71deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:12:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T06:12:00Z: Normal Flight. IAS 167kt, Alt 12679ft, Pitch 8.34deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:12:30Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T06:12:30Z: Normal Flight. IAS 176kt, Alt 13921ft, Pitch 8deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:13:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T06:13:00Z: Normal Flight. IAS 185kt, Alt 15179ft, Pitch 7.7deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:13:30Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T06:13:30Z: Normal Flight. IAS 195kt, Alt 16453ft, Pitch 7.43deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:14:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T06:14:00Z: Normal Flight. IAS 204kt, Alt 17744ft, Pitch 7.19deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:14:30Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T06:14:30Z: Normal Flight. IAS 213kt, Alt 19053ft, Pitch 6.97deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:15:00Z",
+    "flight_case": "Engine Failure",
+    "text": "Time 2025-02-17T06:15:00Z: Engine Failure. IAS 222kt, Alt 20380ft, Pitch 6.77deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:15:30Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T06:15:30Z: Normal Flight. IAS 232kt, Alt 21726ft, Pitch 6.6deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:16:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T06:16:00Z: Normal Flight. IAS 241kt, Alt 23092ft, Pitch 6.44deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:16:30Z",
+    "flight_case": "Unreliable Airspeed",
+    "text": "Time 2025-02-17T06:16:30Z: Unreliable Airspeed. IAS 250kt, Alt 24478ft, Pitch 6.29deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:17:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T06:17:00Z: Normal Flight. IAS 259kt, Alt 25885ft, Pitch 6.16deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:17:30Z",
+    "flight_case": "Autopilot Anomaly",
+    "text": "Time 2025-02-17T06:17:30Z: Autopilot Anomaly. IAS 268kt, Alt 27315ft, Pitch 6.05deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:18:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T06:18:00Z: Normal Flight. IAS 277kt, Alt 28766ft, Pitch 5.94deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:18:30Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T06:18:30Z: Normal Flight. IAS 286kt, Alt 30242ft, Pitch 5.85deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:19:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T06:19:00Z: Normal Flight. IAS 295kt, Alt 31741ft, Pitch 5.76deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:19:30Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T06:19:30Z: Normal Flight. IAS 304kt, Alt 33264ft, Pitch 5.69deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:20:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T06:20:00Z: Normal Flight. IAS 313kt, Alt 34744ft, Pitch 5.37deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:20:30Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T06:20:30Z: Normal Flight. IAS 321kt, Alt 36184ft, Pitch 5.08deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:21:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T06:21:00Z: Normal Flight. IAS 330kt, Alt 37588ft, Pitch 4.82deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:21:30Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T06:21:30Z: Normal Flight. IAS 339kt, Alt 38958ft, Pitch 4.59deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:22:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T06:22:00Z: Normal Flight. IAS 347kt, Alt 40298ft, Pitch 4.38deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:22:30Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T06:22:30Z: Normal Flight. IAS 355kt, Alt 41612ft, Pitch 4.19deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:23:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T06:23:00Z: Normal Flight. IAS 363kt, Alt 42901ft, Pitch 4.02deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:23:30Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T06:23:30Z: Normal Flight. IAS 371kt, Alt 44170ft, Pitch 3.87deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:24:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T06:24:00Z: Normal Flight. IAS 379kt, Alt 45420ft, Pitch 3.73deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:24:30Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T06:24:30Z: Normal Flight. IAS 387kt, Alt 46654ft, Pitch 3.61deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:25:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T06:25:00Z: Normal Flight. IAS 395kt, Alt 47873ft, Pitch 3.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:25:30Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T06:25:30Z: Normal Flight. IAS 403kt, Alt 49082ft, Pitch 3.4deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:26:00Z",
+    "flight_case": "Unreliable Airspeed",
+    "text": "Time 2025-02-17T06:26:00Z: Unreliable Airspeed. IAS 410kt, Alt 50280ft, Pitch 3.31deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:26:30Z",
+    "flight_case": "Autopilot Anomaly",
+    "text": "Time 2025-02-17T06:26:30Z: Autopilot Anomaly. IAS 418kt, Alt 51470ft, Pitch 3.23deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:27:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T06:27:00Z: Normal Flight. IAS 425kt, Alt 52654ft, Pitch 3.16deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:27:30Z",
+    "flight_case": "Engine Failure",
+    "text": "Time 2025-02-17T06:27:30Z: Engine Failure. IAS 433kt, Alt 53833ft, Pitch 3.09deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:28:00Z",
+    "flight_case": "Engine Failure",
+    "text": "Time 2025-02-17T06:28:00Z: Engine Failure. IAS 440kt, Alt 55009ft, Pitch 3.03deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:28:30Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T06:28:30Z: Normal Flight. IAS 447kt, Alt 56183ft, Pitch 2.98deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:29:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T06:29:00Z: Normal Flight. IAS 454kt, Alt 57356ft, Pitch 2.93deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:29:30Z",
+    "flight_case": "Unreliable Airspeed",
+    "text": "Time 2025-02-17T06:29:30Z: Unreliable Airspeed. IAS 461kt, Alt 58529ft, Pitch 2.89deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:30:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T06:30:00Z: Normal Flight. IAS 467kt, Alt 59704ft, Pitch 2.85deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:30:30Z",
+    "flight_case": "Unreliable Airspeed",
+    "text": "Time 2025-02-17T06:30:30Z: Unreliable Airspeed. IAS 474kt, Alt 60880ft, Pitch 2.81deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:31:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T06:31:00Z: Normal Flight. IAS 481kt, Alt 62060ft, Pitch 2.78deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:31:30Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T06:31:30Z: Normal Flight. IAS 487kt, Alt 63243ft, Pitch 2.75deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:32:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T06:32:00Z: Normal Flight. IAS 493kt, Alt 64431ft, Pitch 2.73deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:32:30Z",
+    "flight_case": "Unreliable Airspeed",
+    "text": "Time 2025-02-17T06:32:30Z: Unreliable Airspeed. IAS 500kt, Alt 65623ft, Pitch 2.71deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:33:00Z",
+    "flight_case": "Engine Failure",
+    "text": "Time 2025-02-17T06:33:00Z: Engine Failure. IAS 506kt, Alt 66821ft, Pitch 2.69deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:33:30Z",
+    "flight_case": "Engine Failure",
+    "text": "Time 2025-02-17T06:33:30Z: Engine Failure. IAS 512kt, Alt 68025ft, Pitch 2.67deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:34:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T06:34:00Z: Normal Flight. IAS 518kt, Alt 69235ft, Pitch 2.65deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:34:30Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T06:34:30Z: Normal Flight. IAS 524kt, Alt 70451ft, Pitch 2.64deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:35:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T06:35:00Z: Normal Flight. IAS 529kt, Alt 71675ft, Pitch 2.62deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:35:30Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T06:35:30Z: Normal Flight. IAS 535kt, Alt 72906ft, Pitch 2.61deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:36:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T06:36:00Z: Normal Flight. IAS 540kt, Alt 74144ft, Pitch 2.6deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:36:30Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T06:36:30Z: Normal Flight. IAS 546kt, Alt 75391ft, Pitch 2.59deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:37:00Z",
+    "flight_case": "Autopilot Anomaly",
+    "text": "Time 2025-02-17T06:37:00Z: Autopilot Anomaly. IAS 551kt, Alt 76645ft, Pitch 2.58deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:37:30Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T06:37:30Z: Normal Flight. IAS 556kt, Alt 77907ft, Pitch 2.57deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:38:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T06:38:00Z: Normal Flight. IAS 562kt, Alt 79177ft, Pitch 2.56deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:38:30Z",
+    "flight_case": "Unreliable Airspeed",
+    "text": "Time 2025-02-17T06:38:30Z: Unreliable Airspeed. IAS 567kt, Alt 80455ft, Pitch 2.56deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:39:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T06:39:00Z: Normal Flight. IAS 572kt, Alt 81741ft, Pitch 2.55deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:39:30Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T06:39:30Z: Normal Flight. IAS 576kt, Alt 83036ft, Pitch 2.55deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:40:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T06:40:00Z: Normal Flight. IAS 581kt, Alt 84338ft, Pitch 2.54deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:40:30Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T06:40:30Z: Normal Flight. IAS 586kt, Alt 85650ft, Pitch 2.54deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:41:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T06:41:00Z: Normal Flight. IAS 590kt, Alt 86969ft, Pitch 2.53deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:41:30Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T06:41:30Z: Normal Flight. IAS 595kt, Alt 88296ft, Pitch 2.53deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:42:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T06:42:00Z: Normal Flight. IAS 599kt, Alt 89632ft, Pitch 2.53deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:42:30Z",
+    "flight_case": "Unreliable Airspeed",
+    "text": "Time 2025-02-17T06:42:30Z: Unreliable Airspeed. IAS 604kt, Alt 90976ft, Pitch 2.53deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:43:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T06:43:00Z: Normal Flight. IAS 608kt, Alt 92328ft, Pitch 2.52deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:43:30Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T06:43:30Z: Normal Flight. IAS 612kt, Alt 93688ft, Pitch 2.52deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:44:00Z",
+    "flight_case": "Unreliable Airspeed",
+    "text": "Time 2025-02-17T06:44:00Z: Unreliable Airspeed. IAS 616kt, Alt 95055ft, Pitch 2.52deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:44:30Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T06:44:30Z: Normal Flight. IAS 620kt, Alt 96431ft, Pitch 2.52deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:45:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T06:45:00Z: Normal Flight. IAS 624kt, Alt 97814ft, Pitch 2.51deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:45:30Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T06:45:30Z: Normal Flight. IAS 628kt, Alt 99205ft, Pitch 2.51deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:46:00Z",
+    "flight_case": "Autopilot Anomaly",
+    "text": "Time 2025-02-17T06:46:00Z: Autopilot Anomaly. IAS 631kt, Alt 100603ft, Pitch 2.51deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:46:30Z",
+    "flight_case": "Autopilot Anomaly",
+    "text": "Time 2025-02-17T06:46:30Z: Autopilot Anomaly. IAS 635kt, Alt 102009ft, Pitch 2.51deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:47:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T06:47:00Z: Normal Flight. IAS 638kt, Alt 103422ft, Pitch 2.51deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:47:30Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T06:47:30Z: Normal Flight. IAS 642kt, Alt 104842ft, Pitch 2.51deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:48:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T06:48:00Z: Normal Flight. IAS 645kt, Alt 106269ft, Pitch 2.51deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:48:30Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T06:48:30Z: Normal Flight. IAS 649kt, Alt 107704ft, Pitch 2.51deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:49:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T06:49:00Z: Normal Flight. IAS 652kt, Alt 109145ft, Pitch 2.51deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:49:30Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T06:49:30Z: Normal Flight. IAS 655kt, Alt 110592ft, Pitch 2.51deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:50:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T06:50:00Z: Normal Flight. IAS 658kt, Alt 112047ft, Pitch 2.51deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:50:30Z",
+    "flight_case": "Unreliable Airspeed",
+    "text": "Time 2025-02-17T06:50:30Z: Unreliable Airspeed. IAS 661kt, Alt 113508ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:51:00Z",
+    "flight_case": "Unreliable Airspeed",
+    "text": "Time 2025-02-17T06:51:00Z: Unreliable Airspeed. IAS 664kt, Alt 114975ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:51:30Z",
+    "flight_case": "Unreliable Airspeed",
+    "text": "Time 2025-02-17T06:51:30Z: Unreliable Airspeed. IAS 667kt, Alt 116448ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:52:00Z",
+    "flight_case": "Unreliable Airspeed",
+    "text": "Time 2025-02-17T06:52:00Z: Unreliable Airspeed. IAS 670kt, Alt 117927ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:52:30Z",
+    "flight_case": "Unreliable Airspeed",
+    "text": "Time 2025-02-17T06:52:30Z: Unreliable Airspeed. IAS 673kt, Alt 119413ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:53:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T06:53:00Z: Normal Flight. IAS 676kt, Alt 120904ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:53:30Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T06:53:30Z: Normal Flight. IAS 678kt, Alt 122401ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:54:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T06:54:00Z: Normal Flight. IAS 681kt, Alt 123904ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:54:30Z",
+    "flight_case": "Unreliable Airspeed",
+    "text": "Time 2025-02-17T06:54:30Z: Unreliable Airspeed. IAS 684kt, Alt 125412ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:55:00Z",
+    "flight_case": "Autopilot Anomaly",
+    "text": "Time 2025-02-17T06:55:00Z: Autopilot Anomaly. IAS 686kt, Alt 126925ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:55:30Z",
+    "flight_case": "Unreliable Airspeed",
+    "text": "Time 2025-02-17T06:55:30Z: Unreliable Airspeed. IAS 689kt, Alt 128444ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:56:00Z",
+    "flight_case": "Autopilot Anomaly",
+    "text": "Time 2025-02-17T06:56:00Z: Autopilot Anomaly. IAS 691kt, Alt 129968ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:56:30Z",
+    "flight_case": "Autopilot Anomaly",
+    "text": "Time 2025-02-17T06:56:30Z: Autopilot Anomaly. IAS 693kt, Alt 131497ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:57:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T06:57:00Z: Normal Flight. IAS 696kt, Alt 133031ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:57:30Z",
+    "flight_case": "Autopilot Anomaly",
+    "text": "Time 2025-02-17T06:57:30Z: Autopilot Anomaly. IAS 698kt, Alt 134570ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:58:00Z",
+    "flight_case": "Unreliable Airspeed",
+    "text": "Time 2025-02-17T06:58:00Z: Unreliable Airspeed. IAS 700kt, Alt 136113ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:58:30Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T06:58:30Z: Normal Flight. IAS 702kt, Alt 137661ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:59:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T06:59:00Z: Normal Flight. IAS 704kt, Alt 139214ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T06:59:30Z",
+    "flight_case": "Autopilot Anomaly",
+    "text": "Time 2025-02-17T06:59:30Z: Autopilot Anomaly. IAS 706kt, Alt 140771ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:00:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T07:00:00Z: Normal Flight. IAS 708kt, Alt 142332ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:00:30Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T07:00:30Z: Normal Flight. IAS 710kt, Alt 143898ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:01:00Z",
+    "flight_case": "Autopilot Anomaly",
+    "text": "Time 2025-02-17T07:01:00Z: Autopilot Anomaly. IAS 712kt, Alt 145468ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:01:30Z",
+    "flight_case": "Autopilot Anomaly",
+    "text": "Time 2025-02-17T07:01:30Z: Autopilot Anomaly. IAS 714kt, Alt 147041ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:02:00Z",
+    "flight_case": "Unreliable Airspeed",
+    "text": "Time 2025-02-17T07:02:00Z: Unreliable Airspeed. IAS 716kt, Alt 148619ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:02:30Z",
+    "flight_case": "Unreliable Airspeed",
+    "text": "Time 2025-02-17T07:02:30Z: Unreliable Airspeed. IAS 717kt, Alt 150200ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:03:00Z",
+    "flight_case": "Autopilot Anomaly",
+    "text": "Time 2025-02-17T07:03:00Z: Autopilot Anomaly. IAS 719kt, Alt 151785ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:03:30Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T07:03:30Z: Normal Flight. IAS 721kt, Alt 153374ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:04:00Z",
+    "flight_case": "Unreliable Airspeed",
+    "text": "Time 2025-02-17T07:04:00Z: Unreliable Airspeed. IAS 722kt, Alt 154967ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:04:30Z",
+    "flight_case": "Autopilot Anomaly",
+    "text": "Time 2025-02-17T07:04:30Z: Autopilot Anomaly. IAS 724kt, Alt 156563ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:05:00Z",
+    "flight_case": "Unreliable Airspeed",
+    "text": "Time 2025-02-17T07:05:00Z: Unreliable Airspeed. IAS 725kt, Alt 158162ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:05:30Z",
+    "flight_case": "Autopilot Anomaly",
+    "text": "Time 2025-02-17T07:05:30Z: Autopilot Anomaly. IAS 727kt, Alt 159765ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:06:00Z",
+    "flight_case": "Autopilot Anomaly",
+    "text": "Time 2025-02-17T07:06:00Z: Autopilot Anomaly. IAS 728kt, Alt 161370ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:06:30Z",
+    "flight_case": "Unreliable Airspeed",
+    "text": "Time 2025-02-17T07:06:30Z: Unreliable Airspeed. IAS 730kt, Alt 162979ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:07:00Z",
+    "flight_case": "Unreliable Airspeed",
+    "text": "Time 2025-02-17T07:07:00Z: Unreliable Airspeed. IAS 731kt, Alt 164592ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:07:30Z",
+    "flight_case": "Unreliable Airspeed",
+    "text": "Time 2025-02-17T07:07:30Z: Unreliable Airspeed. IAS 733kt, Alt 166207ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:08:00Z",
+    "flight_case": "Autopilot Anomaly",
+    "text": "Time 2025-02-17T07:08:00Z: Autopilot Anomaly. IAS 734kt, Alt 167825ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:08:30Z",
+    "flight_case": "Unreliable Airspeed",
+    "text": "Time 2025-02-17T07:08:30Z: Unreliable Airspeed. IAS 735kt, Alt 169446ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:09:00Z",
+    "flight_case": "Autopilot Anomaly",
+    "text": "Time 2025-02-17T07:09:00Z: Autopilot Anomaly. IAS 737kt, Alt 171069ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:09:30Z",
+    "flight_case": "Autopilot Anomaly",
+    "text": "Time 2025-02-17T07:09:30Z: Autopilot Anomaly. IAS 738kt, Alt 172696ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:10:00Z",
+    "flight_case": "Unreliable Airspeed",
+    "text": "Time 2025-02-17T07:10:00Z: Unreliable Airspeed. IAS 739kt, Alt 174325ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:10:30Z",
+    "flight_case": "Unreliable Airspeed",
+    "text": "Time 2025-02-17T07:10:30Z: Unreliable Airspeed. IAS 740kt, Alt 175957ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:11:00Z",
+    "flight_case": "Unreliable Airspeed",
+    "text": "Time 2025-02-17T07:11:00Z: Unreliable Airspeed. IAS 741kt, Alt 177591ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:11:30Z",
+    "flight_case": "Unreliable Airspeed",
+    "text": "Time 2025-02-17T07:11:30Z: Unreliable Airspeed. IAS 743kt, Alt 179228ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:12:00Z",
+    "flight_case": "Unreliable Airspeed",
+    "text": "Time 2025-02-17T07:12:00Z: Unreliable Airspeed. IAS 744kt, Alt 180867ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:12:30Z",
+    "flight_case": "Autopilot Anomaly",
+    "text": "Time 2025-02-17T07:12:30Z: Autopilot Anomaly. IAS 745kt, Alt 182508ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:13:00Z",
+    "flight_case": "Autopilot Anomaly",
+    "text": "Time 2025-02-17T07:13:00Z: Autopilot Anomaly. IAS 746kt, Alt 184152ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:13:30Z",
+    "flight_case": "Unreliable Airspeed",
+    "text": "Time 2025-02-17T07:13:30Z: Unreliable Airspeed. IAS 747kt, Alt 185798ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:14:00Z",
+    "flight_case": "Unreliable Airspeed",
+    "text": "Time 2025-02-17T07:14:00Z: Unreliable Airspeed. IAS 748kt, Alt 187447ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:14:30Z",
+    "flight_case": "Unreliable Airspeed",
+    "text": "Time 2025-02-17T07:14:30Z: Unreliable Airspeed. IAS 749kt, Alt 189097ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:15:00Z",
+    "flight_case": "Unreliable Airspeed",
+    "text": "Time 2025-02-17T07:15:00Z: Unreliable Airspeed. IAS 750kt, Alt 190749ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:15:30Z",
+    "flight_case": "Autopilot Anomaly",
+    "text": "Time 2025-02-17T07:15:30Z: Autopilot Anomaly. IAS 751kt, Alt 192404ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:16:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T07:16:00Z: Normal Flight. IAS 751kt, Alt 194060ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:16:30Z",
+    "flight_case": "Unreliable Airspeed",
+    "text": "Time 2025-02-17T07:16:30Z: Unreliable Airspeed. IAS 752kt, Alt 195719ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:17:00Z",
+    "flight_case": "Autopilot Anomaly",
+    "text": "Time 2025-02-17T07:17:00Z: Autopilot Anomaly. IAS 753kt, Alt 197379ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:17:30Z",
+    "flight_case": "Autopilot Anomaly",
+    "text": "Time 2025-02-17T07:17:30Z: Autopilot Anomaly. IAS 754kt, Alt 199041ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:18:00Z",
+    "flight_case": "Unreliable Airspeed",
+    "text": "Time 2025-02-17T07:18:00Z: Unreliable Airspeed. IAS 755kt, Alt 200705ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:18:30Z",
+    "flight_case": "Unreliable Airspeed",
+    "text": "Time 2025-02-17T07:18:30Z: Unreliable Airspeed. IAS 756kt, Alt 202370ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:19:00Z",
+    "flight_case": "Unreliable Airspeed",
+    "text": "Time 2025-02-17T07:19:00Z: Unreliable Airspeed. IAS 756kt, Alt 204038ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:19:30Z",
+    "flight_case": "Unreliable Airspeed",
+    "text": "Time 2025-02-17T07:19:30Z: Unreliable Airspeed. IAS 757kt, Alt 205706ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:20:00Z",
+    "flight_case": "Unreliable Airspeed",
+    "text": "Time 2025-02-17T07:20:00Z: Unreliable Airspeed. IAS 758kt, Alt 207377ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:20:30Z",
+    "flight_case": "Unreliable Airspeed",
+    "text": "Time 2025-02-17T07:20:30Z: Unreliable Airspeed. IAS 759kt, Alt 209049ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:21:00Z",
+    "flight_case": "Unreliable Airspeed",
+    "text": "Time 2025-02-17T07:21:00Z: Unreliable Airspeed. IAS 759kt, Alt 210723ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:21:30Z",
+    "flight_case": "Unreliable Airspeed",
+    "text": "Time 2025-02-17T07:21:30Z: Unreliable Airspeed. IAS 760kt, Alt 212398ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:22:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T07:22:00Z: Normal Flight. IAS 761kt, Alt 214074ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:22:30Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T07:22:30Z: Normal Flight. IAS 761kt, Alt 215752ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:23:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T07:23:00Z: Normal Flight. IAS 762kt, Alt 217432ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:23:30Z",
+    "flight_case": "Unreliable Airspeed",
+    "text": "Time 2025-02-17T07:23:30Z: Unreliable Airspeed. IAS 762kt, Alt 219113ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:24:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T07:24:00Z: Normal Flight. IAS 763kt, Alt 220795ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:24:30Z",
+    "flight_case": "Autopilot Anomaly",
+    "text": "Time 2025-02-17T07:24:30Z: Autopilot Anomaly. IAS 764kt, Alt 222478ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:25:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T07:25:00Z: Normal Flight. IAS 764kt, Alt 224162ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:25:30Z",
+    "flight_case": "Unreliable Airspeed",
+    "text": "Time 2025-02-17T07:25:30Z: Unreliable Airspeed. IAS 765kt, Alt 225848ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:26:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T07:26:00Z: Normal Flight. IAS 765kt, Alt 227535ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:26:30Z",
+    "flight_case": "Unreliable Airspeed",
+    "text": "Time 2025-02-17T07:26:30Z: Unreliable Airspeed. IAS 766kt, Alt 229223ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:27:00Z",
+    "flight_case": "Autopilot Anomaly",
+    "text": "Time 2025-02-17T07:27:00Z: Autopilot Anomaly. IAS 766kt, Alt 230913ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:27:30Z",
+    "flight_case": "Unreliable Airspeed",
+    "text": "Time 2025-02-17T07:27:30Z: Unreliable Airspeed. IAS 767kt, Alt 232603ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:28:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T07:28:00Z: Normal Flight. IAS 767kt, Alt 234294ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:28:30Z",
+    "flight_case": "Unreliable Airspeed",
+    "text": "Time 2025-02-17T07:28:30Z: Unreliable Airspeed. IAS 768kt, Alt 235987ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:29:00Z",
+    "flight_case": "Unreliable Airspeed",
+    "text": "Time 2025-02-17T07:29:00Z: Unreliable Airspeed. IAS 768kt, Alt 237680ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:29:30Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T07:29:30Z: Normal Flight. IAS 769kt, Alt 239375ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:30:00Z",
+    "flight_case": "Autopilot Anomaly",
+    "text": "Time 2025-02-17T07:30:00Z: Autopilot Anomaly. IAS 769kt, Alt 241070ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:30:30Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T07:30:30Z: Normal Flight. IAS 770kt, Alt 242766ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:31:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T07:31:00Z: Normal Flight. IAS 770kt, Alt 244464ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:31:30Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T07:31:30Z: Normal Flight. IAS 770kt, Alt 246162ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:32:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T07:32:00Z: Normal Flight. IAS 771kt, Alt 247861ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:32:30Z",
+    "flight_case": "Autopilot Anomaly",
+    "text": "Time 2025-02-17T07:32:30Z: Autopilot Anomaly. IAS 771kt, Alt 249560ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:33:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T07:33:00Z: Normal Flight. IAS 772kt, Alt 251261ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:33:30Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T07:33:30Z: Normal Flight. IAS 772kt, Alt 252963ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:34:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T07:34:00Z: Normal Flight. IAS 772kt, Alt 254665ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:34:30Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T07:34:30Z: Normal Flight. IAS 773kt, Alt 256368ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:35:00Z",
+    "flight_case": "Unreliable Airspeed",
+    "text": "Time 2025-02-17T07:35:00Z: Unreliable Airspeed. IAS 773kt, Alt 258072ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:35:30Z",
+    "flight_case": "Unreliable Airspeed",
+    "text": "Time 2025-02-17T07:35:30Z: Unreliable Airspeed. IAS 773kt, Alt 259776ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:36:00Z",
+    "flight_case": "Unreliable Airspeed",
+    "text": "Time 2025-02-17T07:36:00Z: Unreliable Airspeed. IAS 774kt, Alt 261481ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:36:30Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T07:36:30Z: Normal Flight. IAS 774kt, Alt 263187ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:37:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T07:37:00Z: Normal Flight. IAS 774kt, Alt 264894ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:37:30Z",
+    "flight_case": "Autopilot Anomaly",
+    "text": "Time 2025-02-17T07:37:30Z: Autopilot Anomaly. IAS 775kt, Alt 266601ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:38:00Z",
+    "flight_case": "Autopilot Anomaly",
+    "text": "Time 2025-02-17T07:38:00Z: Autopilot Anomaly. IAS 775kt, Alt 268309ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:38:30Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T07:38:30Z: Normal Flight. IAS 775kt, Alt 270017ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:39:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T07:39:00Z: Normal Flight. IAS 775kt, Alt 271726ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:39:30Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T07:39:30Z: Normal Flight. IAS 776kt, Alt 273436ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:40:00Z",
+    "flight_case": "Unreliable Airspeed",
+    "text": "Time 2025-02-17T07:40:00Z: Unreliable Airspeed. IAS 776kt, Alt 275146ft, Pitch 2.5deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:40:30Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T07:40:30Z: Normal Flight. IAS 776kt, Alt 276548ft, Pitch 2.05deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:41:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T07:41:00Z: Normal Flight. IAS 775kt, Alt 277672ft, Pitch 1.65deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:41:30Z",
+    "flight_case": "Unreliable Airspeed",
+    "text": "Time 2025-02-17T07:41:30Z: Unreliable Airspeed. IAS 774kt, Alt 278546ft, Pitch 1.28deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:42:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T07:42:00Z: Normal Flight. IAS 772kt, Alt 279194ft, Pitch 0.95deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:42:30Z",
+    "flight_case": "Unreliable Airspeed",
+    "text": "Time 2025-02-17T07:42:30Z: Unreliable Airspeed. IAS 770kt, Alt 279641ft, Pitch 0.66deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:43:00Z",
+    "flight_case": "Unreliable Airspeed",
+    "text": "Time 2025-02-17T07:43:00Z: Unreliable Airspeed. IAS 768kt, Alt 279906ft, Pitch 0.39deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:43:30Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T07:43:30Z: Normal Flight. IAS 766kt, Alt 280009ft, Pitch 0.15deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:44:00Z",
+    "flight_case": "Unreliable Airspeed",
+    "text": "Time 2025-02-17T07:44:00Z: Unreliable Airspeed. IAS 763kt, Alt 279967ft, Pitch -0.06deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:44:30Z",
+    "flight_case": "Unreliable Airspeed",
+    "text": "Time 2025-02-17T07:44:30Z: Unreliable Airspeed. IAS 761kt, Alt 279794ft, Pitch -0.26deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:45:00Z",
+    "flight_case": "Unreliable Airspeed",
+    "text": "Time 2025-02-17T07:45:00Z: Unreliable Airspeed. IAS 758kt, Alt 279506ft, Pitch -0.43deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:45:30Z",
+    "flight_case": "Autopilot Anomaly",
+    "text": "Time 2025-02-17T07:45:30Z: Autopilot Anomaly. IAS 755kt, Alt 279115ft, Pitch -0.59deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:46:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T07:46:00Z: Normal Flight. IAS 752kt, Alt 278631ft, Pitch -0.73deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:46:30Z",
+    "flight_case": "Autopilot Anomaly",
+    "text": "Time 2025-02-17T07:46:30Z: Autopilot Anomaly. IAS 749kt, Alt 278066ft, Pitch -0.86deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:47:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T07:47:00Z: Normal Flight. IAS 746kt, Alt 277427ft, Pitch -0.97deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:47:30Z",
+    "flight_case": "Unreliable Airspeed",
+    "text": "Time 2025-02-17T07:47:30Z: Unreliable Airspeed. IAS 743kt, Alt 276724ft, Pitch -1.07deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:48:00Z",
+    "flight_case": "Unreliable Airspeed",
+    "text": "Time 2025-02-17T07:48:00Z: Unreliable Airspeed. IAS 739kt, Alt 275964ft, Pitch -1.17deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:48:30Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T07:48:30Z: Normal Flight. IAS 736kt, Alt 275152ft, Pitch -1.25deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:49:00Z",
+    "flight_case": "Autopilot Anomaly",
+    "text": "Time 2025-02-17T07:49:00Z: Autopilot Anomaly. IAS 733kt, Alt 274296ft, Pitch -1.32deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:49:30Z",
+    "flight_case": "Unreliable Airspeed",
+    "text": "Time 2025-02-17T07:49:30Z: Unreliable Airspeed. IAS 730kt, Alt 273400ft, Pitch -1.39deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:50:00Z",
+    "flight_case": "Autopilot Anomaly",
+    "text": "Time 2025-02-17T07:50:00Z: Autopilot Anomaly. IAS 726kt, Alt 272469ft, Pitch -1.45deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:50:30Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T07:50:30Z: Normal Flight. IAS 723kt, Alt 271317ft, Pitch -1.81deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:51:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T07:51:00Z: Normal Flight. IAS 720kt, Alt 269966ft, Pitch -2.13deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:51:30Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T07:51:30Z: Normal Flight. IAS 717kt, Alt 268440ft, Pitch -2.41deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:52:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T07:52:00Z: Normal Flight. IAS 714kt, Alt 266757ft, Pitch -2.67deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:52:30Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T07:52:30Z: Normal Flight. IAS 711kt, Alt 264936ft, Pitch -2.91deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:53:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T07:53:00Z: Normal Flight. IAS 708kt, Alt 262991ft, Pitch -3.11deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:53:30Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T07:53:30Z: Normal Flight. IAS 705kt, Alt 260938ft, Pitch -3.3deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:54:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T07:54:00Z: Normal Flight. IAS 702kt, Alt 258787ft, Pitch -3.47deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:54:30Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T07:54:30Z: Normal Flight. IAS 700kt, Alt 256552ft, Pitch -3.63deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:55:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T07:55:00Z: Normal Flight. IAS 697kt, Alt 254240ft, Pitch -3.76deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:55:30Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T07:55:30Z: Normal Flight. IAS 694kt, Alt 251862ft, Pitch -3.89deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:56:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T07:56:00Z: Normal Flight. IAS 692kt, Alt 249425ft, Pitch -4deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:56:30Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T07:56:30Z: Normal Flight. IAS 689kt, Alt 246937ft, Pitch -4.1deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:57:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T07:57:00Z: Normal Flight. IAS 686kt, Alt 244403ft, Pitch -4.19deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:57:30Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T07:57:30Z: Normal Flight. IAS 684kt, Alt 241830ft, Pitch -4.27deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:58:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T07:58:00Z: Normal Flight. IAS 682kt, Alt 239222ft, Pitch -4.34deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:58:30Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T07:58:30Z: Normal Flight. IAS 679kt, Alt 236583ft, Pitch -4.41deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:59:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T07:59:00Z: Normal Flight. IAS 677kt, Alt 233919ft, Pitch -4.47deg."
+  },
+  {
+    "timestamp": "2025-02-17T07:59:30Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 2025-02-17T07:59:30Z: Normal Flight. IAS 675kt, Alt 231232ft, Pitch -4.52deg."
   }
 ]

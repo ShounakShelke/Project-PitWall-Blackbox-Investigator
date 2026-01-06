@@ -447,12 +447,16 @@ const InvestigationChat = () => {
                 <div className="w-10 h-10 rounded-lg bg-primary flex items-center justify-center">
                   <Bot className="w-5 h-5 text-primary-foreground" />
                 </div>
-                <div className="bg-card border border-border rounded-xl p-4">
+                <div className="bg-card border border-border rounded-xl p-4 flex flex-col gap-2">
                   <div className="flex gap-1">
                     <span className="typing-dot" />
                     <span className="typing-dot" />
                     <span className="typing-dot" />
                   </div>
+                  <span className="text-[10px] text-muted-foreground font-medium animate-pulse">
+                    {/* Dynamic Status for UX during long Ollama inference */}
+                    Blackbox Intelligence is thinking...
+                  </span>
                 </div>
               </div>
             )}

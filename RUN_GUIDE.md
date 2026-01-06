@@ -2,8 +2,11 @@
 
 Follow these steps to get the AeroInvestigator project up and running locally.
 
-## Prerequisite
-- **Ollama**: Ensure Ollama is installed and running with the `llama3` or `mistral` model (used by the RAG system).
+## Prerequisites
+- **Ollama**: Required for the RAG chatbot. 
+  - Install from [ollama.com](https://ollama.com).
+  - Run `ollama run llama3` to download the model.
+  - **Note**: If Ollama is not running, the system will automatically switch to **Simulation Mode** (Offline) for the chatbot.
 
 ---
 

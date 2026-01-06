@@ -19,6 +19,10 @@ PARA_META_PATH  = INDEX_DIR / "metadata.json"
 FDR_INDEX_PATH   = INDEX_DIR / "fdr_index.faiss"
 FDR_META_PATH    = INDEX_DIR / "fdr_metadata.json"
 
+# ---- TABLE RAG ----
+TABLE_INDEX_PATH = INDEX_DIR / "table_index.faiss"
+TABLE_META_PATH  = INDEX_DIR / "table_metadata.json"
+
 # =======================
 # LOAD INDICES + METADATA
 # =======================
@@ -33,35 +37,42 @@ class RAGState:
         self.fdr_meta = []
         self.embed_model = None
 
+# State management
 state = RAGState()
 
 def load_indices():
-    print("Loading RAG indices...")
-    # Paragraphs
-    if PARA_INDEX_PATH.exists() and PARA_META_PATH.exists():
-        state.para_index = faiss.read_index(str(PARA_INDEX_PATH))
-        with PARA_META_PATH.open(encoding="utf-8") as f:
-            state.para_meta = json.load(f)
-    else:
-        print("Warning: Paragraph index not found.")
+    try:
+        print("Initializing RAG indices and model...")
+        # Paragraphs
+        if PARA_INDEX_PATH.exists() and PARA_META_PATH.exists():
+            state.para_index = faiss.read_index(str(PARA_INDEX_PATH))
+            with PARA_META_PATH.open(encoding="utf-8") as f:
+                state.para_meta = json.load(f)
+        
+        # Tables
+        if TABLE_INDEX_PATH.exists() and TABLE_META_PATH.exists():
+            state.table_index = faiss.read_index(str(TABLE_INDEX_PATH))
+            with TABLE_META_PATH.open(encoding="utf-8") as f:
+                state.table_meta = json.load(f)
 
-    # Tables
-    if TABLE_INDEX_PATH.exists() and TABLE_META_PATH.exists():
-        state.table_index = faiss.read_index(str(TABLE_INDEX_PATH))
-        with TABLE_META_PATH.open(encoding="utf-8") as f:
-            state.table_meta = json.load(f)
+        # FDR
+        if FDR_INDEX_PATH.exists() and FDR_META_PATH.exists():
+            state.fdr_index = faiss.read_index(str(FDR_INDEX_PATH))
+            with FDR_META_PATH.open(encoding="utf-8") as f:
+                state.fdr_meta = json.load(f)
 
-    # FDR
-    if FDR_INDEX_PATH.exists() and FDR_META_PATH.exists():
-        state.fdr_index = faiss.read_index(str(FDR_INDEX_PATH))
-        with FDR_META_PATH.open(encoding="utf-8") as f:
-            state.fdr_meta = json.load(f)
+        if state.embed_model is None:
+            # Lazy load model only if indices actually exist or when first used
+            if state.para_index or state.table_index or state.fdr_index:
+                state.embed_model = SentenceTransformer("sentence-transformers/all-mpnet-base-v2")
+    except Exception as e:
+        print(f"Error loading RAG indices: {e}")
 
-    if state.embed_model is None:
-        state.embed_model = SentenceTransformer("sentence-transformers/all-mpnet-base-v2")
-
-# Initial load
-load_indices()
+# Initial load - wrap in try to prevent crash on import
+try:
+    load_indices()
+except:
+    pass
 
 def reload_indices():
     load_indices()
@@ -140,7 +151,7 @@ def build_context(paragraphs, tables, fdr_events):
         for f in fdr_events:
             meta = f["meta"]
             blocks.append(
-                f"[time={meta.get('timestamp')} | case={meta.get('flight_case')} | score={f['score']:.3f}]"
+                f"[time={meta.get('timestamp')} | case={meta.get('flight_case')} | score={f['score']:.3f}] - {f['text']}"
             )
 
     return "\n\n".join(blocks)
@@ -151,17 +162,19 @@ def build_context(paragraphs, tables, fdr_events):
 
 def call_ollama(context, query):
     system_prompt = (
-        "You are Blackbox AI — the offline Aircraft Intelligence RAG agent. "
-        "Your job: provide accurate, reproducible retrieval-augmented answers using ONLY provided local context. "
+        "You are Blackbox AI — the offline Aircraft Intelligence assistant. "
+        "Your job: provide accurate answers. If local context is provided, use it rigorously. "
+        "If NO context is provided, answer the user's general question politely using your internal knowledge, "
+        "but keep it related to aviation/investigation if possible. "
         "Rules:\n"
-        "1) Use the provided evidence (Manual Paragraphs, Tables, FDR events).\n"
-        "2) Return EXACTLY a JSON object with: answer, conclusion, sources, confidence.\n"
-        "3) answer: concise synthesis (<= 300 words).\n"
-        "4) conclusion: one-line summary/action.\n"
-        "5) sources: list of {\"type\": \"manual_chunk\", \"chunk_id\": ..., \"pages\": ...} or {\"type\": \"flight\", \"flight_id\": ...}.\n"
-        "6) confidence: 0.0 to 1.0.\n"
-        "7) If ambiguous, list conflicting IDs and say 'Ambiguity: consult section X.Y'.\n"
-        "8) Format JSON ONLY. No preamble."
+        "1) Use provided evidence (Manuals, Tables, FDR) if available.\n"
+        "2) If NO evidence is provided, still help the user with general info (e.g. 'What is a stall?').\n"
+        "3) Return EXACTLY a JSON object with: answer, conclusion, sources, confidence.\n"
+        "4) answer: concise synthesis (<= 300 words).\n"
+        "5) conclusion: one-line summary/action.\n"
+        "6) sources: list of {\"type\": \"manual_chunk\", \"chunk_id\": ...} or [].\n"
+        "7) confidence: 0.0 to 1.0.\n"
+        "8) Format JSON ONLY."
     )
 
     payload = {
@@ -175,15 +188,65 @@ def call_ollama(context, query):
         "options": {"temperature": 0}
     }
 
-    r = requests.post(
-        "http://localhost:11434/api/chat",
-        json=payload,
-        timeout=120
-    )
-    r.raise_for_status()
-    # Ollama returns "message": {"content": "..."} where content is a JSON string
-    content_str = r.json()["message"]["content"].strip()
-    return content_str
+    try:
+        r = requests.post(
+            "http://localhost:11434/api/chat",
+            json=payload,
+            timeout=10 # Shortened timeout for UX if down
+        )
+        r.raise_for_status()
+        content_str = r.json()["message"]["content"].strip()
+        return content_str
+    except Exception as e:
+        print(f"Ollama connection error (Switching to Simulation Mode): {e}")
+        
+        # Build a structured 'Offline Analysis Report'
+        lines = [
+            "⚠️ **SYSTEM NOTE: Ollama Offline. Simulation mode active.**",
+            "Deep neural synthesis is unavailable. Displaying exact matches from technical manuals and flight data:",
+            ""
+        ]
+        
+        sections = context.split("\n\n")
+        has_content = False
+        
+        for section in sections:
+            if not section.strip(): continue
+            
+            header = None
+            if section.startswith("###"):
+                header = section.split("\n")[0].replace("### ", "").title()
+                content_lines = section.split("\n")[1:]
+            else:
+                content_lines = [section]
+
+            processed_lines = []
+            for line in content_lines:
+                line = line.strip()
+                if not line or line.startswith("[T-"): continue # Skip raw table IDs if no text
+                
+                # Cleanup citation handles
+                if "]" in line and line.startswith("["):
+                    line = line.split("]", 1)[1].strip()
+                
+                if line:
+                    processed_lines.append(f"• {line[:500]}{'...' if len(line) > 500 else ''}")
+
+            if processed_lines:
+                if header: lines.append(f"**{header}:**")
+                lines.extend(processed_lines)
+                lines.append("")
+                has_content = True
+
+        if not has_content:
+            lines.append("_No specific evidence found in local indices._")
+        
+        return json.dumps({
+            "answer": "\n".join(lines),
+            "conclusion": "OFFLINE SEARCH COMPLETED",
+            "sources": [{"type": "system", "chunk_id": "OFFLINE_SIM"}],
+            "confidence": 0.4
+        })
 
 
 # =======================

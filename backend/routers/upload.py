@@ -1,4 +1,4 @@
-from fastapi import APIRouter, UploadFile, File, Depends, HTTPException
+from fastapi import APIRouter, UploadFile, File, Depends, HTTPException, BackgroundTasks
 import sqlite3
 import shutil
 import json
@@ -24,9 +24,15 @@ async def list_uploads(db: sqlite3.Connection = Depends(get_db)):
     return [dict(row) for row in rows]
 
 @router.post("")
-async def upload_file(file: UploadFile = File(...), db: sqlite3.Connection = Depends(get_db)):
-    root_dir = Path(__file__).resolve().parent.parent.parent
-    upload_dir = root_dir / "data" / "uploads"
+async def upload_file(
+    background_tasks: BackgroundTasks,
+    file: UploadFile = File(...), 
+    db: sqlite3.Connection = Depends(get_db)
+):
+    from ..utils.analysis import analyze_fdr_file
+    
+    root_dir = Path(__file__).resolve().parent.parent
+    upload_dir = root_dir / "FDR_input"
     upload_dir.mkdir(parents=True, exist_ok=True)
     
     file_path = upload_dir / file.filename
@@ -34,11 +40,18 @@ async def upload_file(file: UploadFile = File(...), db: sqlite3.Connection = Dep
         shutil.copyfileobj(file.file, buffer)
         
     try:
+        # 1. Ingest metadata and blob
         file_id = ingest_file(str(file_path), uploaded_by="authority", is_temporary=False)
+        
+        # 2. Trigger automated analysis in background
+        if file.filename.endswith(('.json', '.jsonl')):
+            # We run it in the background to respond to the UI immediately
+            background_tasks.add_task(analyze_fdr_file, str(file_path))
         
         columns = []
         row_count = 0
         
+        # Quick validation/metadata extraction
         if file.filename.endswith('.csv'):
             import csv
             with open(file_path, "r", encoding="utf-8") as f:
@@ -56,8 +69,8 @@ async def upload_file(file: UploadFile = File(...), db: sqlite3.Connection = Dep
                         row_count = 1
                         columns = list(data.keys())
                 else: # jsonl
-                    for line in f:
-                        if not row_count:
+                    for idx, line in enumerate(f):
+                        if idx == 0:
                             try:
                                 columns = list(json.loads(line).keys())
                             except: pass
@@ -66,11 +79,12 @@ async def upload_file(file: UploadFile = File(...), db: sqlite3.Connection = Dep
         return {
             "id": file_id,
             "filename": file.filename, 
-            "status": "uploaded", 
+            "status": "processing", # Notify UI that analysis is queued
             "validation": {
                 "status": "success",
-                "columns": columns,
-                "rowCount": row_count
+                "columns": columns[:15], # Limit columns for UI display
+                "rowCount": row_count,
+                "warnings": [] # Added to prevent frontend crashes
             }
         }
     except Exception as e:

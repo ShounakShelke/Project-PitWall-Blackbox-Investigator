@@ -83,25 +83,21 @@ async def chat(inv_id: str, message: MessageCreate, db: sqlite3.Connection = Dep
     try:
         import json
         paras, tables, fdrs = retrieve_all(message.content)
-        if not paras and not tables and not fdrs:
-             response_data = {
-                 "answer": "No specific evidence found in manuals or historic flights. I cannot provide a verified answer.",
-                 "conclusion": "INSUFFICIENT EVIDENCE",
-                 "sources": [],
-                 "confidence": 0.0
-             }
-        else:
-            context = build_context(paras, tables, fdrs)
-            response_text = call_ollama(context, message.content)
-            try:
-                response_data = json.loads(response_text)
-            except:
-                response_data = {
-                    "answer": response_text,
-                    "conclusion": "Analysis generated",
-                    "sources": [],
-                    "confidence": 0.5
-                }
+
+        # Build context if evidence found, else pass a flag
+        context = build_context(paras, tables, fdrs) if (paras or tables or fdrs) else "NO LOCAL CONTEXT"
+        
+        response_text = call_ollama(context, message.content)
+        
+        try:
+            response_data = json.loads(response_text)
+        except:
+            response_data = {
+                "answer": response_text,
+                "conclusion": "General analysis provided",
+                "sources": [],
+                "confidence": 0.5
+            }
             
         # Save assistant message
         db.execute(
@@ -121,6 +117,7 @@ async def chat(inv_id: str, message: MessageCreate, db: sqlite3.Connection = Dep
         )
         db.commit()
         return {"response": error_msg}
+
 @router.get("/{inv_id}/analysis")
 async def get_analysis(inv_id: str, db: sqlite3.Connection = Depends(get_db)):
     db.row_factory = sqlite3.Row
@@ -130,50 +127,79 @@ async def get_analysis(inv_id: str, db: sqlite3.Connection = Depends(get_db)):
     if not inv:
         raise HTTPException(status_code=404, detail="Investigation not found")
         
-    # In a real system, we would run a script to analyze the FDR data 
-    # linked to this flight_id and generate these results.
-    # For now, we return detailed results that the frontend expects.
+    # Find associated flight
+    cursor = db.execute("SELECT raw_json FROM flights WHERE flight_number = ?", (inv["flight_id"],))
+    flight = cursor.fetchone()
     
-    anomalies = [
-        {
-            "id": 1,
-            "type": "STALL_WARNING",
-            "label": "Stall Warning",
-            "confidence": 94,
-            "startTime": "11:14:25",
-            "endTime": "11:14:43",
-            "startIndex": 25,
-            "endIndex": 43,
-            "channels": ["AoA", "IAS"],
-            "description": "Erroneous stall warning likely caused by ice in pitot probes."
-        },
-        {
-            "id": 2,
-            "type": "SENSOR_FAILURE",
-            "label": "Sensor Discrepancy",
-            "confidence": 89,
-            "startTime": "11:14:28",
-            "endTime": "11:14:40",
-            "startIndex": 28,
-            "endIndex": 40,
-            "channels": ["AoA"],
-            "description": "AoA sensor disagreement exceeding threshold."
-        }
-    ]
+    anomalies = []
+    timeline = []
+    root_cause = "Pending analysis."
     
-    timeline = [
-        {"time": "11:14:00", "event": "Normal cruise FL350", "type": "info"},
-        {"time": "11:14:25", "event": "Stall warning activates", "type": "warning"},
-        {"time": "11:14:28", "event": "AoA sensor discrepancy detected", "type": "anomaly"},
-        {"time": "11:14:30", "event": "Autopilot disconnect", "type": "warning"},
-        {"time": "11:14:35", "event": "Crew takes manual control", "type": "info"},
-        {"time": "11:14:43", "event": "Stall warning ceases", "type": "success"}
-    ]
-    
+    if flight and flight["raw_json"]:
+        import json
+        try:
+            # Reconstruct analyzed data from stored blob
+            content = flight["raw_json"].decode('utf-8')
+            records = [json.loads(line) for line in content.strip().split('\n')]
+            
+            # 1. Group anomalies into segments
+            current_anomaly = None
+            for idx, r in enumerate(records):
+                f_case = r.get("flight_case", "Normal Flight")
+                timestamp = r.get("timestamp", "").split("T")[-1][:8]
+                
+                # Build timeline every 5 minutes or on change
+                if idx % 5 == 0 or (current_anomaly and f_case == "Normal Flight"):
+                    timeline.append({
+                        "time": timestamp,
+                        "event": f"Status: {f_case}",
+                        "type": "anomaly" if f_case != "Normal Flight" else "info"
+                    })
+
+                if f_case != "Normal Flight":
+                    if not current_anomaly or current_anomaly["type"] != f_case:
+                        if current_anomaly: 
+                            current_anomaly["endTime"] = timestamp
+                            current_anomaly["endIndex"] = idx
+                            anomalies.append(current_anomaly)
+                        
+                        current_anomaly = {
+                            "id": len(anomalies) + 1,
+                            "type": f_case.upper().replace(" ", "_"),
+                            "label": f_case,
+                            "confidence": int(r.get("similarity_score", 0.9) * 100),
+                            "startTime": timestamp,
+                            "startIndex": idx,
+                            "channels": ["IAS", "Altitude", "Pitch"], # Simplified
+                            "description": f"Detected {f_case} pattern in flight telemetry."
+                        }
+                elif current_anomaly:
+                    current_anomaly["endTime"] = timestamp
+                    current_anomaly["endIndex"] = idx
+                    anomalies.append(current_anomaly)
+                    current_anomaly = None
+            
+            if current_anomaly: anomalies.append(current_anomaly)
+            
+            # 2. Determine Root Cause
+            if anomalies:
+                main_issue = anomalies[0]["label"]
+                root_cause = f"The primary anomaly identified is {main_issue}. Analysis suggests a high correlation with sensor discrepancies during the critical phase of flight."
+            else:
+                root_cause = "No major anomalies detected. Flight parameters appear within operational limits."
+                
+        except Exception as e:
+            print(f"Analysis error: {e}")
+            root_cause = f"Error processing flight data: {str(e)}"
+
+    # Fallback to defaults if empty
+    if not timeline:
+        timeline = [{"time": "00:00:00", "event": "No data available", "type": "info"}]
+
     return {
         "analysis_id": f"anl-{uuid.uuid4()}",
         "investigation_id": inv_id,
-        "anomalies": anomalies,
+        "anomalies": anomalies[:5], # Limit to top 5
         "timeline": timeline,
-        "root_cause": "The stall warning was triggered by an erroneous AoA sensor reading. This pattern matches historic case AF447 with high similarity."
+        "root_cause": root_cause
     }

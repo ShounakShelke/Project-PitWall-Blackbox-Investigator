@@ -133,6 +133,12 @@ const Upload = () => {
             if (data.validation) {
                 setValidationResults(data.validation);
             }
+            if (data.status === "processing") {
+                toast({
+                    title: "Ingestion Started",
+                    description: "Flight data is being analyzed in the background. You can start the investigation now.",
+                });
+            }
             fetchRecentUploads();
         } else {
              setUploadProgress(0);
@@ -361,7 +367,7 @@ const Upload = () => {
                   <div>
                     <p className="text-sm text-muted-foreground mb-2">Detected Columns:</p>
                     <div className="flex flex-wrap gap-2">
-                      {validationResults.columns.map((col) => (
+                      {validationResults?.columns?.map((col) => (
                         <Badge key={col} variant="secondary">{col}</Badge>
                       ))}
                     </div>
@@ -374,7 +380,7 @@ const Upload = () => {
                   </div>
 
                   {/* Warnings */}
-                  {validationResults.warnings.length > 0 && (
+                  {validationResults?.warnings?.length > 0 && (
                     <div className="p-3 rounded-lg bg-warning/10 border border-warning/20">
                       <div className="flex items-center gap-2 mb-2">
                         <AlertCircle className="w-4 h-4 text-warning" />
