@@ -1,0 +1,5 @@
+{"timestamp": "2025-02-18T14:00:00Z", "altitude": {"pressure_altitude_ft": 10}, "air_data": {"ias_kts": 120}, "attitude": {"pitch_deg": 0.0}, "flight_case": "Takeoff Roll"}
+{"timestamp": "2025-02-18T14:00:05Z", "altitude": {"pressure_altitude_ft": 15}, "air_data": {"ias_kts": 145}, "attitude": {"pitch_deg": 5.0}, "flight_case": "Rotation"}
+{"timestamp": "2025-02-18T14:00:10Z", "altitude": {"pressure_altitude_ft": 20}, "air_data": {"ias_kts": 155}, "attitude": {"pitch_deg": 14.5}, "flight_case": "Tail Strike Detected"}
+{"timestamp": "2025-02-18T14:00:15Z", "altitude": {"pressure_altitude_ft": 150}, "air_data": {"ias_kts": 165}, "attitude": {"pitch_deg": 10.0}, "flight_case": "Initial Climb"}
+{"timestamp": "2025-02-18T14:00:20Z", "altitude": {"pressure_altitude_ft": 500}, "air_data": {"ias_kts": 180}, "attitude": {"pitch_deg": 8.5}, "flight_case": "Normalizing Climb"}

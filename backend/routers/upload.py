@@ -26,7 +26,8 @@ async def list_uploads(db: sqlite3.Connection = Depends(get_db)):
 @router.post("")
 async def upload_file(
     background_tasks: BackgroundTasks,
-    file: UploadFile = File(...), 
+    file: UploadFile = File(...),
+    investigation_id: str = None, 
     db: sqlite3.Connection = Depends(get_db)
 ):
     from ..utils.analysis import analyze_fdr_file
@@ -42,6 +43,16 @@ async def upload_file(
     try:
         # 1. Ingest metadata and blob
         file_id = ingest_file(str(file_path), uploaded_by="authority", is_temporary=False)
+        
+        # 2. Update investigation if provided
+        if investigation_id:
+            # We use the filename without extension as the flight_id for the investigation reference
+            flight_ref = file.filename.split('.')[0]
+            db.execute(
+                "UPDATE investigations SET flight_id = ? WHERE investigation_id = ?",
+                (flight_ref, investigation_id)
+            )
+            db.commit()
         
         # 2. Trigger automated analysis in background
         if file.filename.endswith(('.json', '.jsonl')):

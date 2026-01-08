@@ -69,6 +69,7 @@ def ensure_schema(conn: sqlite3.Connection) -> None:
     
     conn.commit()
     seed_users(conn)
+    preload_default_manuals(conn)
 
 def seed_users(conn: sqlite3.Connection) -> None:
     """Seed default demo users if they don't exist, and ensure they have hashed passwords."""
@@ -110,6 +111,55 @@ def seed_users(conn: sqlite3.Connection) -> None:
                 except sqlite3.IntegrityError:
                     pass
     conn.commit()
+
+
+def preload_default_manuals(conn: sqlite3.Connection) -> None:
+    """
+    Preload default aircraft manuals from the data directory.
+    These manuals are available for all admin users.
+    """
+    DATA_DIR = Path(__file__).resolve().parent.parent.parent / "data"
+    
+    # Supported manual file extensions
+    MANUAL_EXTENSIONS = ['.pdf', '.txt', '.md']
+    
+    if not DATA_DIR.exists():
+        print("Data directory doesn't exist, skipping manual preload")
+        return
+    
+    for file_path in DATA_DIR.iterdir():
+        if file_path.is_file() and file_path.suffix.lower() in MANUAL_EXTENSIONS:
+            # Check if already registered
+            cursor = conn.execute(
+                "SELECT id FROM raw_files WHERE filename = ? AND file_type = 'manual'",
+                (file_path.name,)
+            )
+            if cursor.fetchone():
+                continue  # Already registered
+            
+            try:
+                # Register the manual in raw_files
+                cursor = conn.execute(
+                    """INSERT INTO raw_files (filename, file_type, path, created_at, uploaded_by) 
+                       VALUES (?, 'manual', ?, datetime('now'), 'system')""",
+                    (file_path.name, str(file_path))
+                )
+                raw_file_id = cursor.lastrowid
+                
+                # Also register in manuals table
+                try:
+                    conn.execute(
+                        """INSERT INTO manuals (raw_file_id, title, vendor, created_at) 
+                           VALUES (?, ?, 'Preloaded', datetime('now'))""",
+                        (raw_file_id, file_path.stem)
+                    )
+                except sqlite3.OperationalError as e:
+                    print(f"Manuals table issue: {e}")
+                
+                conn.commit()
+                print(f"Preloaded manual: {file_path.name}")
+            except Exception as e:
+                print(f"Failed to preload manual {file_path.name}: {e}")
 
 
 def check_pragma_status(conn: sqlite3.Connection) -> dict:

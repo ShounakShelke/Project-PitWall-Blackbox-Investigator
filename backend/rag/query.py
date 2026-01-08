@@ -15,11 +15,9 @@ INDEX_DIR = BASE_DIR / "rag_index"
 PARA_INDEX_PATH = INDEX_DIR / "index.faiss"
 PARA_META_PATH  = INDEX_DIR / "metadata.json"
 
-# ---- NEW FDR RAG ----
 FDR_INDEX_PATH   = INDEX_DIR / "fdr_index.faiss"
 FDR_META_PATH    = INDEX_DIR / "fdr_metadata.json"
 
-# ---- TABLE RAG ----
 TABLE_INDEX_PATH = INDEX_DIR / "table_index.faiss"
 TABLE_META_PATH  = INDEX_DIR / "table_metadata.json"
 
@@ -37,38 +35,34 @@ class RAGState:
         self.fdr_meta = []
         self.embed_model = None
 
-# State management
+
 state = RAGState()
 
 def load_indices():
     try:
         print("Initializing RAG indices and model...")
-        # Paragraphs
+
         if PARA_INDEX_PATH.exists() and PARA_META_PATH.exists():
             state.para_index = faiss.read_index(str(PARA_INDEX_PATH))
             with PARA_META_PATH.open(encoding="utf-8") as f:
                 state.para_meta = json.load(f)
         
-        # Tables
         if TABLE_INDEX_PATH.exists() and TABLE_META_PATH.exists():
             state.table_index = faiss.read_index(str(TABLE_INDEX_PATH))
             with TABLE_META_PATH.open(encoding="utf-8") as f:
                 state.table_meta = json.load(f)
 
-        # FDR
         if FDR_INDEX_PATH.exists() and FDR_META_PATH.exists():
             state.fdr_index = faiss.read_index(str(FDR_INDEX_PATH))
             with FDR_META_PATH.open(encoding="utf-8") as f:
                 state.fdr_meta = json.load(f)
 
         if state.embed_model is None:
-            # Lazy load model only if indices actually exist or when first used
             if state.para_index or state.table_index or state.fdr_index:
                 state.embed_model = SentenceTransformer("sentence-transformers/all-mpnet-base-v2")
     except Exception as e:
         print(f"Error loading RAG indices: {e}")
 
-# Initial load - wrap in try to prevent crash on import
 try:
     load_indices()
 except:
@@ -160,39 +154,90 @@ def build_context(paragraphs, tables, fdr_events):
 # CALL OLLAMA (CHAT API)
 # =======================
 
-def call_ollama(context, query):
-    system_prompt = (
-        "You are Blackbox AI — the offline Aircraft Intelligence assistant. "
-        "Your job: provide accurate answers. If local context is provided, use it rigorously. "
-        "If NO context is provided, answer the user's general question politely using your internal knowledge, "
-        "but keep it related to aviation/investigation if possible. "
-        "Rules:\n"
-        "1) Use provided evidence (Manuals, Tables, FDR) if available.\n"
-        "2) If NO evidence is provided, still help the user with general info (e.g. 'What is a stall?').\n"
-        "3) Return EXACTLY a JSON object with: answer, conclusion, sources, confidence.\n"
-        "4) answer: concise synthesis (<= 300 words).\n"
-        "5) conclusion: one-line summary/action.\n"
-        "6) sources: list of {\"type\": \"manual_chunk\", \"chunk_id\": ...} or [].\n"
-        "7) confidence: 0.0 to 1.0.\n"
-        "8) Format JSON ONLY."
-    )
+OLLAMA_MODELS = ["llama3:latest", "llama3:8b", "llama2:7b", "mistral:7b"]
 
+def sanitize_text(text):
+    """Remove control characters and problematic unicode from text."""
+    import re
+    return re.sub(r'[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]', '', str(text))
+
+def truncate_context(context, max_chars=3000):
+    """Truncate context to reduce inference time."""
+    if len(context) > max_chars:
+        return context[:max_chars] + "\n...[TRUNCATED FOR PERFORMANCE]..."
+    return context
+
+def get_available_model():
+    """Check which model is available."""
+    try:
+        r = requests.get("http://localhost:11434/api/tags", timeout=5)
+        if r.ok:
+            models = r.json().get("models", [])
+            model_names = [m.get("name", "") for m in models]
+            for preferred in OLLAMA_MODELS:
+                if preferred in model_names:
+                    return preferred
+            if model_names:
+                return model_names[0]
+    except:
+        pass
+    return "llama3:latest"
+
+def call_ollama(context, query):
+    system_prompt = sanitize_text(
+        "You are a black-box aircraft accident investigator. "
+        "Use ONLY the provided evidence from aircraft manuals and FDR data. "
+
+        "Every conclusion MUST be supported by evidence. "
+        "Evidence must include manual-defined limits, procedures, "
+        "and/or exact FDR timestamps with parameter values. "
+
+        "Structure EVERY answer as follows:\n"
+        "**OBSERVATION:** What was observed in the data or query.\n"
+        "**EVIDENCE:** Specific data points, manual references, or FDR values.\n"
+        "**REASONING:** Logical analysis connecting evidence to conclusion.\n"
+        "**CONCLUSION:** Final determination with actionable insight.\n\n"
+
+        "If anomalies exist, state timestamp, parameter, "
+        "and manual-defined threshold exceeded. "
+
+        "If normal, cite ranges and timestamps. "
+        "If evidence is insufficient, respond ONLY with: "
+        "INSUFFICIENT EVIDENCE.\n\n"
+
+        "Return a JSON object with:\n"
+        "- answer: Your structured analysis (Observation, Evidence, Reasoning, Conclusion)\n"
+        "- conclusion: One-line summary/action\n"
+        "- sources: list of {\"type\": \"manual_chunk\" or \"fdr_event\", \"chunk_id\": ...}\n"
+        "- confidence: 0.0 to 1.0 based on evidence strength\n"
+        "Format as valid JSON only."
+    )
+    
+    truncated_context = truncate_context(context, max_chars=3500)
+    model = get_available_model()
+    
     payload = {
-        "model": "llama3:latest",
+        "model": model,
         "format": "json",
         "messages": [
             {"role": "system", "content": system_prompt},
-            {"role": "user", "content": f"CONTEXT:\n{context}\n\nQUESTION: {query}"}
+            {"role": "user", "content": f"CONTEXT:\n{truncated_context}\n\nQUESTION: {query}"}
         ],
         "stream": False,
-        "options": {"temperature": 0}
+        "options": {
+            "temperature": 0,
+            "num_ctx": 4096,
+            "num_predict": 1024,
+            "top_k": 20,
+            "top_p": 0.9
+        }
     }
 
     try:
         r = requests.post(
             "http://localhost:11434/api/chat",
             json=payload,
-            timeout=10 # Shortened timeout for UX if down
+            timeout=30  # 30 second timeout (to check if it is slow)
         )
         r.raise_for_status()
         content_str = r.json()["message"]["content"].strip()
@@ -200,12 +245,9 @@ def call_ollama(context, query):
     except Exception as e:
         print(f"Ollama connection error (Switching to Simulation Mode): {e}")
         
-        # Build a structured 'Offline Analysis Report'
-        lines = [
-            "⚠️ **SYSTEM NOTE: Ollama Offline. Simulation mode active.**",
-            "Deep neural synthesis is unavailable. Displaying exact matches from technical manuals and flight data:",
-            ""
-        ]
+        # OERC format
+        observation_parts = []
+        evidence_parts = []
         
         sections = context.split("\n\n")
         has_content = False
@@ -213,39 +255,66 @@ def call_ollama(context, query):
         for section in sections:
             if not section.strip(): continue
             
-            header = None
             if section.startswith("###"):
-                header = section.split("\n")[0].replace("### ", "").title()
+                header = section.split("\n")[0].replace("### ", "")
                 content_lines = section.split("\n")[1:]
             else:
+                header = "General"
                 content_lines = [section]
 
-            processed_lines = []
             for line in content_lines:
                 line = line.strip()
-                if not line or line.startswith("[T-"): continue # Skip raw table IDs if no text
+                if not line or line.startswith("[T-"): continue
                 
-                # Cleanup citation handles
+
+                chunk_info = ""
                 if "]" in line and line.startswith("["):
+                    chunk_info = line.split("]")[0] + "]"
                     line = line.split("]", 1)[1].strip()
                 
                 if line:
-                    processed_lines.append(f"• {line[:500]}{'...' if len(line) > 500 else ''}")
+                    evidence_parts.append(f"• [{header}] {chunk_info} {line[:300]}{'...' if len(line) > 300 else ''}")
+                    has_content = True
 
-            if processed_lines:
-                if header: lines.append(f"**{header}:**")
-                lines.extend(processed_lines)
-                lines.append("")
-                has_content = True
+        if has_content:
+            observation_parts.append(f"Query received: '{query}'")
+            observation_parts.append(f"Found {len(evidence_parts)} relevant evidence items from local indices.")
+            
+            answer = f"""**OBSERVATION:**
+{chr(10).join(observation_parts)}
 
-        if not has_content:
-            lines.append("_No specific evidence found in local indices._")
+**EVIDENCE:**
+{chr(10).join(evidence_parts[:5])}
+
+**REASONING:**
+OFFLINE MODE: Full neural reasoning unavailable. Evidence retrieved from local RAG indices based on semantic similarity. Manual review of cited sources recommended.
+
+**CONCLUSION:**
+Raw evidence retrieved successfully. For complete analysis with threshold comparison and anomaly detection, ensure Ollama is running at localhost:11434."""
+
+            conclusion = f"Retrieved {len(evidence_parts)} evidence items. Ollama offline - manual analysis required."
+            confidence = 0.5
+        else:
+            answer = """**OBSERVATION:**
+Query received but no matching evidence found.
+
+**EVIDENCE:**
+No relevant paragraphs, tables, or FDR events matched the query in local indices.
+
+**REASONING:**
+The local RAG indices may not contain information relevant to this specific query, or the query may need to be rephrased.
+
+**CONCLUSION:**
+INSUFFICIENT EVIDENCE. Please upload relevant manuals or FDR data, or rephrase your query."""
+
+            conclusion = "INSUFFICIENT EVIDENCE"
+            confidence = 0.1
         
         return json.dumps({
-            "answer": "\n".join(lines),
-            "conclusion": "OFFLINE SEARCH COMPLETED",
-            "sources": [{"type": "system", "chunk_id": "OFFLINE_SIM"}],
-            "confidence": 0.4
+            "answer": answer,
+            "conclusion": conclusion,
+            "sources": [{"type": "system", "chunk_id": "OFFLINE_RAG"}] if has_content else [],
+            "confidence": confidence
         })
 
 
@@ -259,9 +328,9 @@ if __name__ == "__main__":
         if q.lower() == "exit":
             break
 
-        paras, tables = retrieve_all(q)
+        paras, tables, fdrs = retrieve_all(q)
 
-        if not paras and not tables:
+        if not paras and not tables and not fdrs:
             print("\nINSUFFICIENT EVIDENCE")
             continue
 
@@ -274,7 +343,11 @@ if __name__ == "__main__":
         for t in tables:
             print(f"- {t['chunk_id']} (score {t['score']:.3f})")
 
-        context = build_context(paras, tables)
+        print("\nRETRIEVED FDR EVENTS")
+        for f in fdrs:
+            print(f"- {f['chunk_id']} (score {f['score']:.3f})")
+
+        context = build_context(paras, tables, fdrs)
 
         print("\n==============================")
         print("ANALYSIS\n")

@@ -39,19 +39,13 @@ const Investigation = () => {
   const [isPlaying, setIsPlaying] = useState(false);
   const [analysisData, setAnalysisData] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
-
-  // Flight data 
-  const flightData = Array.from({ length: 60 }, (_, i) => ({
-    time: i,
-    timestamp: `11:14:${String(i).padStart(2, '0')}`,
-    ias: 270 - Math.random() * 20 - (i > 25 && i < 45 ? (i - 25) * 2 : 0),
-    alt: 35000 - (i > 30 ? (i - 30) * 10 : 0),
-    pitch: 2 + Math.random() * 2 + (i > 25 && i < 45 ? (i - 25) * 0.3 : 0),
-    aoa: 3 + Math.random() * 2 + (i > 25 && i < 45 ? (i - 25) * 0.5 : 0)
-  }));
+  const [flightData, setFlightData] = useState([]);
+  const [reportData, setReportData] = useState(null);
+  const [isGeneratingReport, setIsGeneratingReport] = useState(false);
 
   useEffect(() => {
     fetchAnalysis();
+    fetchFlightData();
   }, [id]);
 
   const fetchAnalysis = async () => {
@@ -67,6 +61,136 @@ const Investigation = () => {
         setIsLoading(false);
     }
   };
+
+  const fetchFlightData = async () => {
+    try {
+        const res = await fetch(`http://localhost:8000/investigations/${id}/flight-data`);
+        if (res.ok) {
+            const data = await res.json();
+            if (data.flight_data && data.flight_data.length > 0) {
+                setFlightData(data.flight_data);
+            } else {
+                // Fallback to generated demo data if no real data
+                setFlightData(Array.from({ length: 60 }, (_, i) => ({
+                    time: i,
+                    timestamp: `11:14:${String(i).padStart(2, '0')}`,
+                    ias: 270 - Math.random() * 20 - (i > 25 && i < 45 ? (i - 25) * 2 : 0),
+                    alt: 35000 - (i > 30 ? (i - 30) * 10 : 0),
+                    pitch: 2 + Math.random() * 2 + (i > 25 && i < 45 ? (i - 25) * 0.3 : 0),
+                    aoa: 3 + Math.random() * 2 + (i > 25 && i < 45 ? (i - 25) * 0.5 : 0)
+                })));
+            }
+        }
+    } catch (e) {
+        console.error("Failed to fetch flight data", e);
+        // Use demo data on error
+        setFlightData(Array.from({ length: 60 }, (_, i) => ({
+            time: i,
+            timestamp: `11:14:${String(i).padStart(2, '0')}`,
+            ias: 270 - Math.random() * 20,
+            alt: 35000,
+            pitch: 2 + Math.random() * 2,
+            aoa: 3 + Math.random() * 2
+        })));
+    }
+  };
+
+  const generateReport = async (type) => {
+    setIsGeneratingReport(true);
+    try {
+        const res = await fetch(`http://localhost:8000/investigations/${id}/report`);
+        if (res.ok) {
+            const data = await res.json();
+            setReportData(data);
+            
+            // Create downloadable report
+            const reportText = formatReportForDownload(data, type);
+            const blob = new Blob([reportText], { type: 'text/plain' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `investigation_report_${id}_${type}.txt`;
+            a.click();
+            window.URL.revokeObjectURL(url);
+        }
+    } catch (e) {
+        console.error("Failed to generate report", e);
+    } finally {
+        setIsGeneratingReport(false);
+    }
+  };
+
+  const formatReportForDownload = (data, type) => {
+    const divider = "=".repeat(60);
+    let report = `
+${divider}
+AIRCRAFT INCIDENT INVESTIGATION REPORT
+${divider}
+Report ID: ${data.report_id}
+Generated: ${new Date(data.generated_at).toLocaleString()}
+Investigation: ${data.title}
+Flight ID: ${data.flight_id}
+Aircraft Type: ${data.aircraft_type}
+${divider}
+
+EXECUTIVE SUMMARY
+-----------------
+Total Anomalies Detected: ${data.executive_summary?.total_anomalies || 0}
+Investigation Status: ${data.executive_summary?.investigation_status || 'Pending'}
+Primary Finding: ${data.executive_summary?.primary_finding || 'Under analysis'}
+
+`;
+
+    if (type === 'full') {
+      report += `
+OBSERVATION
+-----------
+${data.observation?.description || 'N/A'}
+
+Key Findings:
+${(data.observation?.key_findings || []).map((f, i) => `${i + 1}. ${f}`).join('\n')}
+
+EVIDENCE
+--------
+Sources Consulted:
+${(data.evidence?.sources_consulted || []).map(s => `• ${s}`).join('\n')}
+
+Parameters Analyzed: ${(data.evidence?.fdr_parameters_analyzed || []).join(', ')}
+
+Anomaly Timeline:
+${(data.evidence?.anomaly_timeline || []).map(a => 
+  `• [${a.timestamp}] ${a.type} - IAS: ${a.parameters?.ias}kt, Alt: ${a.parameters?.altitude}ft`
+).join('\n') || 'No anomalies recorded'}
+
+REASONING
+---------
+Methodology: ${data.reasoning?.methodology || 'N/A'}
+
+Threshold Analysis:
+${(data.reasoning?.threshold_analysis || []).map(t => 
+  `• ${t.parameter} at ${t.timestamp}`
+).join('\n') || 'No threshold violations'}
+
+CONCLUSION
+----------
+Findings:
+${(data.conclusion?.findings || []).map((f, i) => `${i + 1}. ${f}`).join('\n')}
+
+Recommendations:
+${(data.conclusion?.recommendations || []).map(r => `• ${r}`).join('\n')}
+
+Confidence Level: ${data.conclusion?.confidence_level || 'PENDING'}
+`;
+    }
+
+    report += `
+${divider}
+END OF REPORT
+${divider}
+`;
+    return report;
+  };
+
 
   const anomalies = analysisData?.anomalies || [];
   const timelineEvents = analysisData?.timeline || [];
@@ -129,11 +253,16 @@ const Investigation = () => {
             </div>
             <div className="flex items-center gap-2">
               <Badge className="bg-anomaly/20 text-anomaly border-anomaly/30">
-                3 Anomalies
+                {anomalies.length} Anomalies
               </Badge>
-              <Button variant="outline" size="sm">
+              <Button 
+                variant="outline" 
+                size="sm"
+                onClick={() => generateReport('full')}
+                disabled={isGeneratingReport}
+              >
                 <Download className="w-4 h-4 mr-2" />
-                Export Report
+                {isGeneratingReport ? 'Generating...' : 'Export Report'}
               </Button>
             </div>
           </div>
@@ -444,15 +573,41 @@ const Investigation = () => {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-2">
-                <Button variant="outline" className="w-full justify-start">
+                <Button 
+                  variant="outline" 
+                  className="w-full justify-start"
+                  onClick={() => generateReport('summary')}
+                  disabled={isGeneratingReport}
+                >
                   <Download className="w-4 h-4 mr-2" />
-                  Concise Summary (PDF)
+                  {isGeneratingReport ? 'Generating...' : 'Concise Summary (TXT)'}
                 </Button>
-                <Button variant="outline" className="w-full justify-start">
+                <Button 
+                  variant="outline" 
+                  className="w-full justify-start"
+                  onClick={() => generateReport('full')}
+                  disabled={isGeneratingReport}
+                >
                   <Download className="w-4 h-4 mr-2" />
-                  Full Investigation Report (PDF)
+                  {isGeneratingReport ? 'Generating...' : 'Full Investigation Report (TXT)'}
                 </Button>
-                <Button variant="outline" className="w-full justify-start">
+                <Button 
+                  variant="outline" 
+                  className="w-full justify-start"
+                  onClick={() => {
+                    // Export raw flight data as CSV
+                    const csvContent = flightData.map(d => 
+                      `${d.timestamp},${d.ias},${d.alt},${d.pitch},${d.aoa},${d.flight_case || 'Normal'}`
+                    ).join('\n');
+                    const blob = new Blob([`timestamp,ias_kts,altitude_ft,pitch_deg,aoa_deg,flight_case\n${csvContent}`], { type: 'text/csv' });
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `flight_data_${id}.csv`;
+                    a.click();
+                    window.URL.revokeObjectURL(url);
+                  }}
+                >
                   <Download className="w-4 h-4 mr-2" />
                   Raw Data Export (CSV)
                 </Button>

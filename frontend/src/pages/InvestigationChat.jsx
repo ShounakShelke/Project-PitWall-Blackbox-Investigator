@@ -51,7 +51,10 @@ const InvestigationChat = () => {
   const [isTyping, setIsTyping] = useState(false);
   const [newInvestigationDialog, setNewInvestigationDialog] = useState(false);
   const [newInvestigationTitle, setNewInvestigationTitle] = useState("");
+  const [fdrUploadDialog, setFdrUploadDialog] = useState(false);
+  const [isUploadingFDR, setIsUploadingFDR] = useState(false);
   const messagesEndRef = useRef(null);
+  const fileInputRef = useRef(null);
   const { toast } = useToast();
   const navigate = useNavigate();
   
@@ -111,6 +114,59 @@ const InvestigationChat = () => {
     }
   };
 
+  const handleFDRUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    
+    if (!activeInvestigation) {
+      toast({
+        title: "No Investigation Selected",
+        description: "Please select or create an investigation first",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    setIsUploadingFDR(true);
+    
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+      
+      const response = await fetch(`http://localhost:8000/uploads?investigation_id=${activeInvestigation}`, {
+        method: 'POST',
+        body: formData
+      });
+      
+      if (response.ok) {
+        const data = await response.json();
+        toast({
+          title: "FDR Data Uploaded",
+          description: `${file.name} uploaded successfully. Analysis in progress...`
+        });
+        
+        await addMessage(activeInvestigation, {
+          type: "user",
+          content: `I have uploaded FDR data file: ${file.name}. Please analyze this flight data and identify any anomalies.`
+        });
+      } else {
+        throw new Error('Upload failed');
+      }
+    } catch (error) {
+      toast({
+        title: "Upload Failed",
+        description: "Failed to upload FDR data. Please try again.",
+        variant: "destructive"
+      });
+    } finally {
+      setIsUploadingFDR(false);
+      setFdrUploadDialog(false);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
+    }
+  };
+
   const handleNewInvestigation = () => {
     if (!newInvestigationTitle.trim()) return;
     
@@ -144,6 +200,7 @@ const InvestigationChat = () => {
       description: "Citation copied to clipboard"
     });
   };
+
 
   return (
     <div className="min-h-screen bg-background flex">
@@ -316,13 +373,33 @@ const InvestigationChat = () => {
           <div className="flex items-center gap-2">
             {currentInvestigation && (
               <>
+                {/* Hidden file input for FDR upload */}
+                <input
+                  type="file"
+                  ref={fileInputRef}
+                  onChange={handleFDRUpload}
+                  accept=".json,.jsonl,.csv"
+                  className="hidden"
+                />
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={isUploadingFDR}
+                >
+                  <Upload className="w-4 h-4 mr-2" />
+                  {isUploadingFDR ? 'Uploading...' : 'Upload FDR'}
+                </Button>
                 <Button variant="outline" size="sm" asChild>
                   <Link to={`/investigation/${activeInvestigation}`}>
                     <FileText className="w-4 h-4 mr-2" />
                     View Timeline
                   </Link>
                 </Button>
-                <Button size="sm">
+                <Button 
+                  size="sm"
+                  onClick={() => navigate(`/investigation/${activeInvestigation}`)}
+                >
                   Export Report
                 </Button>
               </>

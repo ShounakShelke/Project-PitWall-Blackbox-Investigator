@@ -1,0 +1,5 @@
+{"timestamp": "2025-02-18T18:00:00Z", "altitude": {"pressure_altitude_ft": 33000}, "air_data": {"ias_kts": 275}, "attitude": {"pitch_deg": 2.2}, "engine": {"n1_pct": 88}, "flight_case": "Normal Cruise"}
+{"timestamp": "2025-02-18T18:01:00Z", "altitude": {"pressure_altitude_ft": 33000}, "air_data": {"ias_kts": 140}, "attitude": {"pitch_deg": 2.2}, "engine": {"n1_pct": 88}, "flight_case": "Pitot Icing Suspected"}
+{"timestamp": "2025-02-18T18:02:00Z", "altitude": {"pressure_altitude_ft": 33000}, "air_data": {"ias_kts": 450}, "attitude": {"pitch_deg": 2.2}, "engine": {"n1_pct": 88}, "flight_case": "Erratic Airspeed Indication"}
+{"timestamp": "2025-02-18T18:03:00Z", "altitude": {"pressure_altitude_ft": 32500}, "air_data": {"ias_kts": 260}, "attitude": {"pitch_deg": 3.5}, "engine": {"n1_pct": 92}, "flight_case": "Manual Pitch/Power Control"}
+{"timestamp": "2025-02-18T18:04:00Z", "altitude": {"pressure_altitude_ft": 31000}, "air_data": {"ias_kts": 255}, "attitude": {"pitch_deg": 3.0}, "engine": {"n1_pct": 90}, "flight_case": "Controlled Descent"}
