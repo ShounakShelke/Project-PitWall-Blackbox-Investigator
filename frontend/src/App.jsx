@@ -91,6 +91,14 @@ const AppRoutes = () => {
         } 
       />
       <Route 
+        path="/chat/:id" 
+        element={
+          <AuthorityRoute>
+            <InvestigationChat />
+          </AuthorityRoute>
+        } 
+      />
+      <Route 
         path="/upload" 
         element={
           <AuthorityRoute>

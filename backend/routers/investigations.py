@@ -148,12 +148,27 @@ async def get_analysis(inv_id: str, db: sqlite3.Connection = Depends(get_db)):
                 f_case = r.get("flight_case", "Normal Flight")
                 timestamp = r.get("timestamp", "").split("T")[-1][:8]
                 
-                # Build timeline every 5 minutes or on change
-                if idx % 5 == 0 or (current_anomaly and f_case == "Normal Flight"):
+                # Build timeline from status changes, warnings, and pilot actions
+                if idx % 10 == 0 or f_case != "Normal Flight":
+                    if not timeline or timeline[-1]["event"] != f"Status: {f_case}":
+                        timeline.append({
+                            "time": timestamp,
+                            "event": f"Status: {f_case}",
+                            "type": "anomaly" if f_case != "Normal Flight" else "info"
+                        })
+                
+                for warning in r.get("warnings", []):
                     timeline.append({
                         "time": timestamp,
-                        "event": f"Status: {f_case}",
-                        "type": "anomaly" if f_case != "Normal Flight" else "info"
+                        "event": f"WARNING: {warning}",
+                        "type": "warning"
+                    })
+                
+                for action in r.get("pilot_actions", []):
+                    timeline.append({
+                        "time": timestamp,
+                        "event": f"PILOT ACTION: {action}",
+                        "type": "success"
                     })
 
                 if f_case != "Normal Flight":

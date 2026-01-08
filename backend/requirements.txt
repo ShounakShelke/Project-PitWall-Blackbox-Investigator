@@ -17,3 +17,5 @@ uvicorn
 python-multipart
 pydantic
 requests
+pytesseract
+Pillow

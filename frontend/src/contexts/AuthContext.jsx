@@ -20,6 +20,7 @@ export const AuthProvider = ({ children }) => {
 
   // Check for stored session on mount
   useEffect(() => {
+    /* 
     const storedUser = localStorage.getItem("aero_user");
     if (storedUser) {
       const parsedUser = JSON.parse(storedUser);
@@ -28,6 +29,7 @@ export const AuthProvider = ({ children }) => {
         fetchAdminData();
       }
     }
+    */
     setIsLoading(false);
   }, []);
 

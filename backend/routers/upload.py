@@ -137,3 +137,61 @@ async def get_file_content(file_id: int, db: sqlite3.Connection = Depends(get_db
             return {"message": "Reading this file type is not supported yet in this view."}
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Error reading file: {str(e)}")
+@router.post("/image")
+async def upload_image(
+    file: UploadFile = File(...),
+    db: sqlite3.Connection = Depends(get_db)
+):
+    """
+    Upload an image, run OCR, and store metadata.
+    """
+    from ..utils.ocr import extract_text_from_image, calculate_md5
+    
+    # Store images in data/images
+    root_dir = Path(__file__).resolve().parent.parent.parent
+    image_dir = root_dir / "data" / "images"
+    image_dir.mkdir(parents=True, exist_ok=True)
+    
+    file_path = image_dir / file.filename
+    with file_path.open("wb") as buffer:
+        shutil.copyfileobj(file.file, buffer)
+        
+    md5 = calculate_md5(str(file_path))
+    
+    # Run OCR (this might take a second, consider background task if slow)
+    extracted_text = extract_text_from_image(str(file_path))
+    
+    # Save to images table metadata
+    db.execute(
+        "INSERT INTO images (filename, path, md5, description) VALUES (?, ?, ?, ?)",
+        (file.filename, f"images/{file.filename}", md5, extracted_text)
+    )
+    db.commit()
+    
+    return {
+        "filename": file.filename,
+        "extracted_text": extracted_text,
+        "md5": md5,
+        "url": f"/data/images/{file.filename}"
+    }
+
+@router.post("/image/tag")
+async def tag_image(
+    data: dict,
+    db: sqlite3.Connection = Depends(get_db)
+):
+    """
+    Manually tag an image.
+    Expects: md5, tag_name, description
+    """
+    from ..utils.ocr import add_image_tag
+    
+    md5 = data.get("md5")
+    tag_name = data.get("tag_name")
+    description = data.get("description")
+    
+    if not md5:
+        raise HTTPException(status_code=400, detail="MD5 hash required")
+        
+    add_image_tag(md5, tag_name, description)
+    return {"message": "Image tagged successfully"}

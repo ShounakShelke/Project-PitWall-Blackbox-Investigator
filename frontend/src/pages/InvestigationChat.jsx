@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -51,12 +51,14 @@ const InvestigationChat = () => {
   const [isTyping, setIsTyping] = useState(false);
   const [newInvestigationDialog, setNewInvestigationDialog] = useState(false);
   const [newInvestigationTitle, setNewInvestigationTitle] = useState("");
+  const [newInvestigationFile, setNewInvestigationFile] = useState(null);
   const [fdrUploadDialog, setFdrUploadDialog] = useState(false);
   const [isUploadingFDR, setIsUploadingFDR] = useState(false);
   const messagesEndRef = useRef(null);
   const fileInputRef = useRef(null);
   const { toast } = useToast();
   const navigate = useNavigate();
+  const { id } = useParams();
   
   const { user, logout } = useAuth();
   const { 
@@ -82,12 +84,21 @@ const InvestigationChat = () => {
     scrollToBottom();
   }, [messages]);
 
-  // Auto-select first investigation if none selected
+  // Handle URL routing for investigations
   useEffect(() => {
-    if (!activeInvestigation && userInvestigations.length > 0) {
-      selectInvestigation(userInvestigations[0].id);
+    if (id) {
+      if (id !== activeInvestigation) {
+        selectInvestigation(id);
+      }
+    } else {
+      // Fallback: Auto-select first investigation if none selected and no ID in URL
+      if (!activeInvestigation && userInvestigations.length > 0) {
+        // Determine the most recent one or default
+        const mostRecent = userInvestigations[0].id;
+        navigate(`/chat/${mostRecent}`, { replace: true });
+      }
     }
-  }, [activeInvestigation, userInvestigations]);
+  }, [id, activeInvestigation, userInvestigations]);
 
   const handleSendMessage = async (e) => {
     e.preventDefault();
@@ -167,22 +178,61 @@ const InvestigationChat = () => {
     }
   };
 
-  const handleNewInvestigation = () => {
+  const handleNewInvestigation = async () => {
     if (!newInvestigationTitle.trim()) return;
     
-    const newInv = createInvestigation(
+    // Create Investigation
+    const newInv = await createInvestigation(
       newInvestigationTitle,
       `FL${Math.floor(1000 + Math.random() * 9000)}`,
       "A320",
       user?.id
     );
     
-    setNewInvestigationDialog(false);
-    setNewInvestigationTitle("");
-    toast({
-      title: "Investigation Created",
-      description: `Started new investigation: ${newInvestigationTitle}`
-    });
+    if (newInv) {
+        // Upload File if selected
+        if (newInvestigationFile) {
+            try {
+                const formData = new FormData();
+                formData.append('file', newInvestigationFile);
+                
+                const response = await fetch(`http://localhost:8000/uploads?investigation_id=${newInv.id}`, {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                if (response.ok) {
+                    await addMessage(newInv.id, {
+                       type: "user",
+                       content: `I have started a new investigation with FDR data file: ${newInvestigationFile.name}. Please analyze.`
+                    });
+                    
+                    toast({
+                      title: "FDR Data Uploaded",
+                      description: "File attached to new investigation."
+                    });
+                }
+            } catch (e) {
+                console.error("Upload failed", e);
+                toast({
+                    title: "Upload Failed",
+                    description: "Investigation created, but file upload failed.",
+                    variant: "destructive"
+                });
+            }
+        }
+
+        setNewInvestigationDialog(false);
+        setNewInvestigationTitle("");
+        setNewInvestigationFile(null);
+        toast({
+          title: "Investigation Created",
+          description: `Started new investigation: ${newInvestigationTitle}`
+        });
+        
+        // Navigate to the new chat
+        navigate(`/chat/${newInv.id}`);
+    }
   };
 
   const handleLogout = () => {
@@ -264,7 +314,7 @@ const InvestigationChat = () => {
               <Tooltip key={inv.id}>
                 <TooltipTrigger asChild>
                   <button
-                    onClick={() => selectInvestigation(inv.id)}
+                    onClick={() => navigate(`/chat/${inv.id}`)}
                     className={`w-full text-left px-3 py-2 rounded-lg transition-colors flex items-center gap-2 group ${
                       activeInvestigation === inv.id 
                         ? 'bg-sidebar-accent text-sidebar-accent-foreground' 
@@ -580,6 +630,14 @@ const InvestigationChat = () => {
               onChange={(e) => setNewInvestigationTitle(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleNewInvestigation()}
             />
+            <div className="mt-4">
+                <p className="text-sm font-medium mb-2">Upload FDR Data (Optional)</p>
+                <Input 
+                    type="file" 
+                    accept=".json,.jsonl,.csv"
+                    onChange={(e) => setNewInvestigationFile(e.target.files?.[0])}
+                />
+            </div>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setNewInvestigationDialog(false)}>

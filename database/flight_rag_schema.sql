@@ -203,3 +203,33 @@ CREATE TABLE IF NOT EXISTS investigation_chats (
     timestamp TEXT DEFAULT (datetime('now'))
 );
 
+-- =============================================================================
+-- IMAGES TABLE
+-- Stores uploaded images (telemetry screenshots, cockpit photos, etc.)
+-- =============================================================================
+CREATE TABLE IF NOT EXISTS images (
+    id INTEGER PRIMARY KEY,
+    filename TEXT NOT NULL,
+    path TEXT,                        -- disk path
+    blob BLOB,                        -- stored copy of file
+    md5 TEXT,                         -- checksum
+    description TEXT,                 -- manual description/tag
+    uploaded_by TEXT,
+    created_at TEXT DEFAULT (datetime('now'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_images_md5 ON images(md5);
+
+-- =============================================================================
+-- IMAGE TAGS TABLE
+-- Knowledge base for image recognition (map hashes to descriptions)
+-- =============================================================================
+CREATE TABLE IF NOT EXISTS image_tags (
+    tag_id INTEGER PRIMARY KEY,
+    md5 TEXT REFERENCES images(md5),
+    tag_name TEXT,
+    description TEXT
+);
+
+CREATE INDEX IF NOT EXISTS idx_image_tags_md5 ON image_tags(md5);
+

@@ -19,8 +19,10 @@ import {
   Filter,
   Upload as UploadIcon
 } from "lucide-react";
+import { useAuth } from "@/contexts/AuthContext";
 
 const Manuals = () => {
+  const { isAdmin } = useAuth();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedManual, setSelectedManual] = useState(null);
   const [manuals, setManuals] = useState([]);
@@ -126,22 +128,24 @@ const Manuals = () => {
                 Search through aircraft manuals and technical documentation
             </p>
           </div>
-          <div>
-              <Input 
-                type="file" 
-                className="hidden" 
-                id="manual-upload" 
-                onChange={handleFileUpload}
-                accept=".pdf"
-                disabled={isUploading}
-              />
-              <Button asChild disabled={isUploading}>
-                  <label htmlFor="manual-upload" className="cursor-pointer">
-                    <UploadIcon className="w-4 h-4 mr-2" />
-                    {isUploading ? "Uploading..." : "Upload New Manual"}
-                  </label>
-              </Button>
-          </div>
+          {isAdmin && (
+            <div>
+                <Input 
+                  type="file" 
+                  className="hidden" 
+                  id="manual-upload" 
+                  onChange={handleFileUpload}
+                  accept=".pdf"
+                  disabled={isUploading}
+                />
+                <Button asChild disabled={isUploading}>
+                    <label htmlFor="manual-upload" className="cursor-pointer">
+                      <UploadIcon className="w-4 h-4 mr-2" />
+                      {isUploading ? "Uploading..." : "Upload New Manual"}
+                    </label>
+                </Button>
+            </div>
+          )}
         </div>
 
         <div className="grid lg:grid-cols-3 gap-8">
