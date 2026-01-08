@@ -216,6 +216,11 @@ const InvestigationChat = () => {
                     });
                     
                     if (response.ok) {
+                        // Trigger analysis explicit check to ensure DB consistency
+                        try {
+                            await fetch(`http://localhost:8000/investigations/${newInv.id}/analysis`);
+                        } catch (e) { console.log("Analysis trigger warmup", e); }
+
                         // Send system message about upload
                         await addMessage(newInv.id, {
                            type: "user",
@@ -274,10 +279,10 @@ const InvestigationChat = () => {
 
 
   return (
-    <div className="min-h-screen bg-background flex">
+    <div className="h-screen w-full bg-background flex overflow-hidden">
       {/* Sidebar */}
       <aside 
-        className={`bg-navy text-navy-foreground flex flex-col transition-all duration-300 fixed left-0 top-0 bottom-0 z-40 ${
+        className={`bg-navy text-navy-foreground flex flex-col transition-all duration-300 relative z-40 ${
           sidebarCollapsed ? 'w-16' : 'w-72'
         }`}
       >
@@ -428,7 +433,7 @@ const InvestigationChat = () => {
       </aside>
 
       {/* Main Chat Area */}
-      <main className={`flex-1 flex flex-col transition-all duration-300 ${sidebarCollapsed ? 'ml-16' : 'ml-72'}`}>
+      <main className="flex-1 flex flex-col min-w-0 transition-all duration-300">
         {/* Header */}
         <header className="h-16 border-b border-border flex items-center justify-between px-6 bg-background sticky top-0 z-30">
           <div className="flex items-center gap-3">

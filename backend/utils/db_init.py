@@ -12,8 +12,8 @@ Usage:
 import sqlite3
 from pathlib import Path
 
-# Default database path
-DEFAULT_DB_PATH = Path(__file__).resolve().parent.parent.parent / "data" / "flight_rag.db"
+# Default database path (Unified at backend/data/)
+DEFAULT_DB_PATH = Path(__file__).resolve().parent.parent / "data" / "flight_rag.db"
 
 # Performance PRAGMAs
 PRAGMAS = [

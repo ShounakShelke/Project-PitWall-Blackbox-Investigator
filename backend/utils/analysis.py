@@ -167,7 +167,11 @@ def analyze_fdr_file(input_path: str):
 
     # DB Registration
     meta = processed_records[0].get("metadata", {})
-    flight_num = meta.get("flight_number", "UNKNOWN")
+    
+    # CRITICAL FIX: Use filename as flight_number to align with investigation creation logic
+    # Upload router uses filename stem as flight_id reference.
+    flight_num = path.stem
+    
     date_utc = meta.get("date", "2025-01-01")
     origin = meta.get("origin", "N/A")
     dest = meta.get("destination", "N/A")

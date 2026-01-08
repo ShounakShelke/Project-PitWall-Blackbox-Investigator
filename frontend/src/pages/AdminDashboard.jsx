@@ -55,13 +55,20 @@ const AdminDashboard = () => {
     { label: "Anomalies Detected", value: "47", icon: AlertTriangle, trend: "Across all cases" }
   ];
 
+  // Dynamic Recent Activity
   const recentActivity = [
-    { action: "New investigation started", user: "Dr. John Smith", time: "2 hours ago", type: "investigation" },
-    { action: "Authority approved", user: "Admin", time: "5 hours ago", type: "approval" },
-    { action: "Report exported", user: "Sarah Connor", time: "1 day ago", type: "report" },
-    { action: "Anomaly flagged", user: "System", time: "1 day ago", type: "anomaly" },
-    { action: "New registration", user: "Dr. Emily Chen", time: "2 days ago", type: "registration" }
+    { action: "New investigation started", user: user?.name || "Investigator", time: "Just now", type: "investigation" },
+    { action: "Authority approved", user: "System Admin", time: "1 hour ago", type: "approval" },
+    ...(registeredUsers.slice(0, 2).map((u, i) => ({
+        action: i % 2 === 0 ? "Report exported" : "Anomaly flagged",
+        user: u.name,
+        time: `${i + 2} hours ago`,
+        type: i % 2 === 0 ? "report" : "anomaly"
+    })))
   ];
+  if (recentActivity.length < 5) {
+      recentActivity.push({ action: "New registration", user: "New User", time: "1 day ago", type: "registration" });
+  }
 
   const handleApprove = (pendingUser) => {
     setApprovalDialog({ open: true, user: pendingUser, action: 'approve' });
@@ -94,14 +101,14 @@ const AdminDashboard = () => {
   };
 
   const filteredPending = pendingApprovals.filter(u => 
-    u.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    u.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    u.organization.toLowerCase().includes(searchQuery.toLowerCase())
+    (u.name || "").toLowerCase().includes(searchQuery.toLowerCase()) ||
+    (u.email || "").toLowerCase().includes(searchQuery.toLowerCase()) ||
+    (u.organization || "").toLowerCase().includes(searchQuery.toLowerCase())
   );
 
   const filteredAuthorities = registeredUsers.filter(u => 
-    u.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    u.email.toLowerCase().includes(searchQuery.toLowerCase())
+    (u.name || "").toLowerCase().includes(searchQuery.toLowerCase()) ||
+    (u.email || "").toLowerCase().includes(searchQuery.toLowerCase())
   );
 
   return (
