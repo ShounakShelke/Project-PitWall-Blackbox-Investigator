@@ -25,7 +25,8 @@ import {
   Settings,
   ChevronLeft,
   ChevronRight,
-  Book
+  Book,
+  Upload
 } from "lucide-react";
 import {
   AlertDialog,
@@ -169,11 +170,11 @@ const AdminDashboard = () => {
                   to="/manuals"
                   className={`flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-sidebar-accent/50 transition-colors text-sidebar-foreground/80 ${sidebarCollapsed ? 'justify-center' : ''}`}
                 >
-                  <Book className="w-4 h-4" />
-                  {!sidebarCollapsed && <span className="text-sm">Knowledge Base</span>}
+                  <Upload className="w-4 h-4" />
+                  {!sidebarCollapsed && <span className="text-sm">Upload Manuals</span>}
                 </Link>
               </TooltipTrigger>
-              {sidebarCollapsed && <TooltipContent side="right">Knowledge Base</TooltipContent>}
+              {sidebarCollapsed && <TooltipContent side="right">Upload Manuals</TooltipContent>}
             </Tooltip>
 
             <Tooltip>

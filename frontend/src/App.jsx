@@ -117,9 +117,9 @@ const AppRoutes = () => {
       <Route 
         path="/manuals" 
         element={
-          <AuthorityRoute>
+          <ProtectedRoute>
             <Manuals />
-          </AuthorityRoute>
+          </ProtectedRoute>
         } 
       />
       <Route 

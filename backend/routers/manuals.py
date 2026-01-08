@@ -73,3 +73,29 @@ async def upload_manual(
     except Exception as e:
         print(f"Upload error: {e}")
         raise HTTPException(status_code=500, detail=f"Failed to upload manual: {str(e)}")
+
+@router.delete("/{manual_id}")
+async def delete_manual(manual_id: int, db: sqlite3.Connection = Depends(get_db)):
+    # Get file path
+    cursor = db.execute("SELECT path FROM raw_files WHERE id = ? AND file_type = 'manual'", (manual_id,))
+    row = cursor.fetchone()
+    if not row:
+        raise HTTPException(status_code=404, detail="Manual not found")
+    
+    file_path = Path(row[0])
+    
+    try:
+        # Delete from disk
+        if file_path.exists():
+            file_path.unlink()
+            
+        # Delete from DB
+        db.execute("DELETE FROM manuals WHERE raw_file_id = ?", (manual_id,))
+        db.execute("DELETE FROM raw_files WHERE id = ?", (manual_id,))
+        db.commit()
+        
+        return {"success": True}
+    except Exception as e:
+        print(f"Delete error: {e}")
+        raise HTTPException(status_code=500, detail=f"Failed to delete manual: {str(e)}")
+
