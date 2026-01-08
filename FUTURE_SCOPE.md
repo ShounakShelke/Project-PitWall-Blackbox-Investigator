@@ -22,3 +22,5 @@ To elevate the AeroInvestigator project to a production-ready or higher-tier com
 
 ## 5. Mobile & Field Access
 - **Mobile Tablet View**: Optimize the UI for tablets, enabling field investigators at a crash site to quickly query manuals and upload photos of wreckage via a specialized mobile view.
+
+- Will add there manuals with images will also chunked & analyzed. 

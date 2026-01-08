@@ -138,64 +138,99 @@ async def get_analysis(inv_id: str, db: sqlite3.Connection = Depends(get_db)):
             records = [json.loads(line) for line in content.strip().split('\n')]
             
             current_anomaly = None
+            last_phase = "Ground"
+            
             for idx, r in enumerate(records):
-                f_case = r.get("flight_case", "Normal Flight")
                 timestamp = r.get("timestamp", "").split("T")[-1][:8]
+                f_case = r.get("flight_case", "Normal Flight")
                 
-                if idx % 10 == 0 or f_case != "Normal Flight":
-                    if not timeline or timeline[-1]["event"] != f"Status: {f_case}":
-                        timeline.append({
-                            "time": timestamp,
-                            "event": f"Status: {f_case}",
-                            "type": "anomaly" if f_case != "Normal Flight" else "info"
-                        })
+                alt = r.get("altitude", {}).get("pressure_altitude_ft", 0)
+                ias = r.get("air_data", {}).get("ias_kts", 0)
+                n1 = r.get("engine", {}).get("n1_pct", 0)
+                pitch = r.get("attitude", {}).get("pitch_deg", 0)
+                roll = r.get("attitude", {}).get("roll_deg", 0)
+
+                current_phase = "Ground"
+                if alt > 50 and ias > 80: current_phase = "Takeoff/Climb"
+                if alt > 10000 and abs(r.get("air_data", {}).get("vertical_speed_fpm", 0)) < 500: current_phase = "Cruise"
+                if alt > 50 and r.get("air_data", {}).get("vertical_speed_fpm", 0) < -500: current_phase = "Descent"
                 
-                for warning in r.get("warnings", []):
+                if current_phase != last_phase and idx > 0:
                     timeline.append({
                         "time": timestamp,
-                        "event": f"WARNING: {warning}",
-                        "type": "warning"
+                        "event": f"Flight Phase: {current_phase}",
+                        "type": "info"
                     })
-                
-                for action in r.get("pilot_actions", []):
-                    timeline.append({
-                        "time": timestamp,
-                        "event": f"PILOT ACTION: {action}",
-                        "type": "success"
+                    last_phase = current_phase
+
+                for w in r.get("warnings", []):
+                    timeline.append({"time": timestamp, "event": f"WARNING: {w}", "type": "warning"})
+                    anomalies.append({
+                        "id": len(anomalies) + 1,
+                        "type": "SYSTEM_WARNING",
+                        "label": w,
+                        "confidence": 100,
+                        "startTime": timestamp,
+                        "endTime": timestamp,
+                        "description": f"System triggered warning: {w}"
                     })
 
+                for a in r.get("pilot_actions", []):
+                    timeline.append({"time": timestamp, "event": f"PILOT: {a}", "type": "success"})
+
+                for e in r.get("events", []):
+                    timeline.append({"time": timestamp, "event": f"EVENT: {e}", "type": "info"})
+
+                detected_issues = []
+                if pitch < -10 or pitch > 25: detected_issues.append(f"Extreme Pitch ({pitch:.1f}°)")
+                if abs(roll) > 45: detected_issues.append(f"Excessive Bank ({roll:.1f}°)")
+                if alt > 1000 and ias < 100: detected_issues.append("Potential Stall Speed")
+                if current_phase in ["Climb", "Cruise"] and n1 < 50: detected_issues.append("Low Engine Thrust")
+                
+                if detected_issues:
+                    f_case = "Abnormal Flight Parameters"
+                    
+                    if idx % 30 == 0: 
+                         timeline.append({"time": timestamp, "event": f"ALERT: {', '.join(detected_issues)}", "type": "anomaly"})
+
+                if idx % 60 == 0:
+                    timeline.append({
+                        "time": timestamp,
+                        "event": f"Flight Tracking: {f_case}. Alt: {alt}ft, Spd: {ias}kts",
+                        "type": "info" if f_case == "Normal Flight" else "anomaly"
+                    })
                 if f_case != "Normal Flight":
-                    if not current_anomaly or current_anomaly["type"] != f_case:
-                        if current_anomaly: 
-                            current_anomaly["endTime"] = timestamp
-                            current_anomaly["endIndex"] = idx
-                            anomalies.append(current_anomaly)
-                        
+                    if not current_anomaly:
                         current_anomaly = {
-                            "id": len(anomalies) + 1,
-                            "type": f_case.upper().replace(" ", "_"),
-                            "label": f_case,
-                            "confidence": int(r.get("similarity_score", 0.9) * 100),
-                            "startTime": timestamp,
-                            "startIndex": idx,
-                            "channels": ["IAS", "Altitude", "Pitch"], # Simplified
-                            "description": f"Detected {f_case} pattern in flight telemetry."
+                             "id": len(anomalies) + 1,
+                             "type": f_case.upper().replace(" ", "_"),
+                             "label": f_case,
+                             "confidence": int(r.get("similarity_score", 0.85) * 100),
+                             "startTime": timestamp,
+                             "startIndex": idx,
+                             "channels": ["Telemetry"],
+                             "description": f"{f_case} detected. {', '.join(detected_issues)}"
                         }
+                    else:
+                        if detected_issues and "Normal" in current_anomaly["description"]:
+                             current_anomaly["description"] = f"{f_case}. Issues: {', '.join(detected_issues)}"
+                
                 elif current_anomaly:
                     current_anomaly["endTime"] = timestamp
                     current_anomaly["endIndex"] = idx
                     anomalies.append(current_anomaly)
                     current_anomaly = None
             
-            if current_anomaly: anomalies.append(current_anomaly)
+            if current_anomaly: 
+                current_anomaly["endTime"] = records[-1].get("timestamp", "").split("T")[-1][:8]
+                anomalies.append(current_anomaly)
             
-            # 2. Determine Root Cause
             if anomalies:
-                main_issue = anomalies[0]["label"]
-                root_cause = f"Primary anomaly: {main_issue}. Correlation with sensor data discrepancies detected."
+                labels = [a["label"] for a in anomalies]
+                root_cause = f"Detected {len(anomalies)} anomalies. Primary issues: {', '.join(set(labels[:3]))}. System recommends detailed review of pitch/roll attitude and engine parameters."
             else:
-                root_cause = "No major anomalies detected. Flight parameters appear within operational limits."
-                
+                root_cause = "No significant anomalies detected based on standard safety thresholds."
+
         except Exception as e:
             print(f"Analysis error: {e}")
             root_cause = f"Error processing flight data: {str(e)}"
@@ -203,39 +238,30 @@ async def get_analysis(inv_id: str, db: sqlite3.Connection = Depends(get_db)):
     if not timeline:
         timeline = [{"time": "00:00:00", "event": "No data available", "type": "info"}]
 
-    
     from ..utils.historical import get_similar_historical_cases
     historical_cases = get_similar_historical_cases(anomalies, inv.get("aircraft_type", "all"))
-    
     
     evidence_list = []
     if RAG_AVAILABLE and anomalies:
         try:
-            query = f"{anomalies[0]['label']} {anomalies[0]['description']}"
+
+            query = f"Incident involving {anomalies[0]['label']} {anomalies[0]['description']}"
             paras, tables, _ = retrieve_all(query)
             
             for p in paras[:2]:
                 evidence_list.append({
-                    "source": f"Manual: {p['metadata'].get('source', 'B787 IRM')}",
+                    "source": f"Manual {p['metadata'].get('source', 'Reference')}",
                     "title": f"Section {p.get('chunk_id', 'Gen')}",
-                    "content": p['content'][:150] + "...",
+                    "content": p['content'][:200] + "...",
                     "type": "Manual"
                 })
         except Exception as e:
             print(f"Evidence retrieval failed: {e}")
 
-    if not evidence_list and anomalies:
-        evidence_list.append({
-             "source": "System Logic",
-             "title": "Anomaly Detection Algo",
-             "content": f"Detected {anomalies[0]['label']} pattern exceeding safety thresholds.",
-             "type": "Automated"
-        })
-
     return {
         "analysis_id": f"anl-{uuid.uuid4()}",
         "investigation_id": inv_id,
-        "anomalies": anomalies[:5],
+        "anomalies": anomalies[:10],
         "timeline": timeline,
         "root_cause": root_cause,
         "historical_cases": historical_cases,
