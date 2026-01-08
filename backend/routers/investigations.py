@@ -63,7 +63,7 @@ async def get_messages(inv_id: str, db: sqlite3.Connection = Depends(get_db)):
 
 @router.post("/{inv_id}/chat")
 async def chat(inv_id: str, message: MessageCreate, db: sqlite3.Connection = Depends(get_db)):
-    # Save user message
+
     db.execute(
         "INSERT INTO investigation_chats (investigation_id, sender_type, content) VALUES (?, ?, ?)",
         (inv_id, message.sender_type, message.content)
@@ -79,12 +79,9 @@ async def chat(inv_id: str, message: MessageCreate, db: sqlite3.Connection = Dep
         db.commit()
         return {"response": response_text}
 
-    # Use RAG to generate response
     try:
         import json
         paras, tables, fdrs = retrieve_all(message.content)
-
-        # Build context if evidence found, else pass a flag
         context = build_context(paras, tables, fdrs) if (paras or tables or fdrs) else "NO LOCAL CONTEXT"
         
         response_text = call_ollama(context, message.content)
@@ -99,7 +96,6 @@ async def chat(inv_id: str, message: MessageCreate, db: sqlite3.Connection = Dep
                 "confidence": 0.5
             }
             
-        # Save assistant message
         db.execute(
             "INSERT INTO investigation_chats (investigation_id, sender_type, content) VALUES (?, ?, ?)",
             (inv_id, "assistant", json.dumps(response_data))
@@ -127,7 +123,7 @@ async def get_analysis(inv_id: str, db: sqlite3.Connection = Depends(get_db)):
     if not inv:
         raise HTTPException(status_code=404, detail="Investigation not found")
         
-    # Find associated flight
+
     cursor = db.execute("SELECT raw_json FROM flights WHERE flight_number = ?", (inv["flight_id"],))
     flight = cursor.fetchone()
     
@@ -138,17 +134,14 @@ async def get_analysis(inv_id: str, db: sqlite3.Connection = Depends(get_db)):
     if flight and flight["raw_json"]:
         import json
         try:
-            # Reconstruct analyzed data from stored blob
             content = flight["raw_json"].decode('utf-8')
             records = [json.loads(line) for line in content.strip().split('\n')]
             
-            # 1. Group anomalies into segments
             current_anomaly = None
             for idx, r in enumerate(records):
                 f_case = r.get("flight_case", "Normal Flight")
                 timestamp = r.get("timestamp", "").split("T")[-1][:8]
                 
-                # Build timeline from status changes, warnings, and pilot actions
                 if idx % 10 == 0 or f_case != "Normal Flight":
                     if not timeline or timeline[-1]["event"] != f"Status: {f_case}":
                         timeline.append({
@@ -199,7 +192,7 @@ async def get_analysis(inv_id: str, db: sqlite3.Connection = Depends(get_db)):
             # 2. Determine Root Cause
             if anomalies:
                 main_issue = anomalies[0]["label"]
-                root_cause = f"The primary anomaly identified is {main_issue}. Analysis suggests a high correlation with sensor discrepancies during the critical phase of flight."
+                root_cause = f"Primary anomaly: {main_issue}. Correlation with sensor data discrepancies detected."
             else:
                 root_cause = "No major anomalies detected. Flight parameters appear within operational limits."
                 
@@ -207,16 +200,46 @@ async def get_analysis(inv_id: str, db: sqlite3.Connection = Depends(get_db)):
             print(f"Analysis error: {e}")
             root_cause = f"Error processing flight data: {str(e)}"
 
-    # Fallback to defaults if empty
     if not timeline:
         timeline = [{"time": "00:00:00", "event": "No data available", "type": "info"}]
+
+    
+    from ..utils.historical import get_similar_historical_cases
+    historical_cases = get_similar_historical_cases(anomalies, inv.get("aircraft_type", "all"))
+    
+    
+    evidence_list = []
+    if RAG_AVAILABLE and anomalies:
+        try:
+            query = f"{anomalies[0]['label']} {anomalies[0]['description']}"
+            paras, tables, _ = retrieve_all(query)
+            
+            for p in paras[:2]:
+                evidence_list.append({
+                    "source": f"Manual: {p['metadata'].get('source', 'B787 IRM')}",
+                    "title": f"Section {p.get('chunk_id', 'Gen')}",
+                    "content": p['content'][:150] + "...",
+                    "type": "Manual"
+                })
+        except Exception as e:
+            print(f"Evidence retrieval failed: {e}")
+
+    if not evidence_list and anomalies:
+        evidence_list.append({
+             "source": "System Logic",
+             "title": "Anomaly Detection Algo",
+             "content": f"Detected {anomalies[0]['label']} pattern exceeding safety thresholds.",
+             "type": "Automated"
+        })
 
     return {
         "analysis_id": f"anl-{uuid.uuid4()}",
         "investigation_id": inv_id,
-        "anomalies": anomalies[:5], # Limit to top 5
+        "anomalies": anomalies[:5],
         "timeline": timeline,
-        "root_cause": root_cause
+        "root_cause": root_cause,
+        "historical_cases": historical_cases,
+        "evidence": evidence_list
     }
 
 @router.get("/{inv_id}/flight-data")

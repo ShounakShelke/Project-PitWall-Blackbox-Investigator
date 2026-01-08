@@ -209,26 +209,7 @@ ${divider}
   const anomalies = analysisData?.anomalies || [];
   const timelineEvents = analysisData?.timeline || [];
 
-  const evidenceSnippets = [
-    {
-      source: "A320 Flight Manual",
-      section: "4.3.2 - Stall Warning System",
-      page: "215",
-      excerpt: "The stall warning system activates when computed AoA exceeds the threshold value. In case of sensor disagreement greater than 10°, the system uses the highest AoA value for safety margin."
-    },
-    {
-      source: "A320 Flight Manual",
-      section: "7.2.1 - AoA Sensor Monitoring",
-      page: "342",
-      excerpt: "AoA sensors are monitored continuously. Discrepancy exceeding 1.5° for more than 10 seconds triggers ECAM alert: AoA DISAGREE."
-    },
-    {
-      source: "Historic Case Database",
-      reference: "AF447 - June 2009",
-      similarity: "87%",
-      excerpt: "Similar AoA sensor disagreement pattern observed during high-altitude cruise. Ice crystal accumulation on pitot tubes led to cascading sensor failures."
-    }
-  ];
+
 
   const CustomTooltip = ({ active, payload, label }) => {
     if (active && payload && payload.length) {
@@ -494,147 +475,101 @@ ${divider}
 
           {/* Right Sidebar - Evidence Panel */}
           <div className="space-y-6">
-            <Tabs defaultValue="evidence">
-              <TabsList className="w-full">
-                <TabsTrigger value="evidence" className="flex-1">Evidence</TabsTrigger>
-                <TabsTrigger value="timeline" className="flex-1">Timeline</TabsTrigger>
-                <TabsTrigger value="ocr" className="flex-1 text-anomaly">OCR</TabsTrigger>
-              </TabsList>
+            <Tabs defaultValue="evidence" className="w-full">
+              <div className="flex items-center justify-between mb-4">
+                <TabsList className="grid w-full grid-cols-2">
+                  <TabsTrigger value="evidence">Evidence</TabsTrigger>
+                  <TabsTrigger value="timeline">Timeline</TabsTrigger>
+                </TabsList>
+              </div>
 
-              <TabsContent value="ocr" className="mt-4 space-y-4">
-                <Card className="border-anomaly/30 bg-anomaly/5">
-                  <CardHeader className="pb-2">
-                    <CardTitle className="text-sm font-bold flex items-center gap-2">
-                      <FileSearch className="w-4 h-4 text-anomaly" />
-                      Visual Evidence OCR
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    <div className="flex flex-col items-center justify-center border-2 border-dashed border-anomaly/20 rounded-lg p-6 hover:bg-anomaly/5 transition-colors cursor-pointer relative">
-                      <input 
-                        type="file" 
-                        className="absolute inset-0 opacity-0 cursor-pointer" 
-                        onChange={handleOcrUpload}
-                        accept="image/*"
-                      />
-                      <UploadIcon className="w-8 h-8 text-anomaly/50 mb-2" />
-                      <p className="text-sm font-medium">Upload Evidence Image</p>
-                      <p className="text-[10px] text-muted-foreground mt-1">Supports PNG, JPG (Max 5MB)</p>
-                    </div>
-
-                    {isOcrLoading && (
-                      <div className="flex items-center justify-center py-4">
-                        <RefreshCw className="w-5 h-5 text-anomaly animate-spin mr-2" />
-                        <span className="text-sm font-medium animate-pulse">Extracting text...</span>
-                      </div>
-                    )}
-
-                    {ocrResult && (
-                      <div className="space-y-3 animate-fade-in">
-                        <div className="p-3 rounded-lg bg-card border border-anomaly/20">
-                          <p className="text-[10px] font-bold text-anomaly uppercase mb-1">Extracted Text</p>
-                          <div className="max-h-40 overflow-y-auto text-xs font-mono leading-relaxed whitespace-pre-wrap">
-                            {ocrResult.extracted_text}
+              <TabsContent value="evidence" className="space-y-4">
+                {/* 1. RAG Evidence */}
+                {analysisData?.evidence?.map((item, i) => (
+                    <Card key={`ev-${i}`}>
+                      <CardHeader className="pb-2">
+                        <div className="flex justify-between items-start">
+                          <div>
+                            <CardTitle className="text-sm font-medium text-muted-foreground">{item.source}</CardTitle>
+                            <p className="font-semibold">{item.title}</p>
                           </div>
+                          <Badge variant="secondary">{item.type}</Badge>
                         </div>
-                        <div className="flex items-center justify-between text-[10px]">
-                          <span className="text-muted-foreground">MD5: {ocrResult.md5.substring(0, 16)}...</span>
-                          <Button variant="ghost" size="sm" className="h-6 text-[10px] px-2 text-anomaly" onClick={() => {
-                             navigator.clipboard.writeText(ocrResult.extracted_text);
-                          }}>
-                            <Copy className="w-3 h-3 mr-1" />
-                            Copy Text
-                          </Button>
+                      </CardHeader>
+                      <CardContent className="text-sm text-gray-400">
+                        <p>"{item.content}"</p>
+                        <div className="flex gap-4 mt-3">
+                           <button className="flex items-center text-xs text-primary hover:underline">
+                              <Copy className="w-3 h-3 mr-1" /> Copy Citation
+                           </button>
                         </div>
-                      </div>
-                    )}
-                  </CardContent>
-                </Card>
-              </TabsContent>
-
-              <TabsContent value="evidence" className="mt-4 space-y-4">
-                {evidenceSnippets.map((snippet, index) => (
-                  <Card key={index} className="overflow-hidden group hover:border-primary/30 transition-colors">
-                    <CardContent className="pt-4">
-                      <div className="flex items-start justify-between mb-2">
-                        <div>
-                          <p className="font-bold text-sm text-primary">{snippet.source}</p>
-                          <p className="text-[10px] text-muted-foreground uppercase font-semibold">
-                            {snippet.section && `${snippet.section} • p.${snippet.page}`}
-                            {snippet.reference && snippet.reference}
-                          </p>
-                        </div>
-                        {snippet.similarity && (
-                          <Badge variant="secondary" className="text-[10px] h-5">
-                            {snippet.similarity} match
-                          </Badge>
-                        )}
-                      </div>
-                      <p className="text-sm text-muted-foreground italic leading-relaxed border-l-2 border-primary/20 pl-3">
-                        "{snippet.excerpt}"
-                      </p>
-                      <div className="flex items-center gap-2 mt-3 opacity-0 group-hover:opacity-100 transition-opacity">
-                        <Button variant="ghost" size="sm" className="h-7 text-[10px] px-2" onClick={() => {
-                            navigator.clipboard.writeText(snippet.excerpt);
-                            // Simple toast simulation or implementation if available
-                        }}>
-                          <Copy className="w-3 h-3 mr-1" />
-                          Copy
-                        </Button>
-                        <Button variant="ghost" size="sm" className="h-7 text-[10px] px-2">
-                          <ExternalLink className="w-3 h-3 mr-1" />
-                          Source
-                        </Button>
-                      </div>
-                    </CardContent>
-                  </Card>
+                      </CardContent>
+                    </Card>
                 ))}
-              </TabsContent>
 
-              <TabsContent value="timeline" className="mt-4">
-                <Card className="border-border/50 shadow-inner bg-secondary/5">
-                  <CardHeader className="pb-2">
-                    <CardTitle className="text-sm font-bold flex items-center gap-2">
-                      <Clock className="w-4 h-4 text-primary" />
-                      Sequential Event Log
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="pt-2">
-                    <ScrollArea className="h-[400px] pr-4">
-                      {timelineEvents.length === 0 ? (
-                        <p className="text-center text-muted-foreground text-sm italic py-10">No timeline data available.</p>
-                      ) : (
-                        <div className="relative ml-2 border-l-2 border-primary/20 pl-6 space-y-6 py-2">
-                          {timelineEvents.map((event, index) => (
-                            <div key={index} className="relative">
-                              <div className={`absolute -left-[31px] w-4 h-4 rounded-full border-2 border-background ${
-                                event.type === 'anomaly' ? 'bg-anomaly' :
-                                event.type === 'warning' ? 'bg-warning' :
-                                event.type === 'success' ? 'bg-success' :
-                                'bg-primary'
-                              } shadow-sm z-10`} />
-                              
-                              <div className="flex flex-col gap-1">
-                                <div className="flex items-center gap-2">
-                                  <span className="text-[10px] font-mono font-bold bg-secondary px-1.5 py-0.5 rounded text-muted-foreground border border-border/50">
-                                    {event.time}
-                                  </span>
-                                  <Badge variant="outline" className={`text-[10px] uppercase px-1 h-4 ${
-                                    event.type === 'anomaly' ? 'text-anomaly border-anomaly/20 bg-anomaly/5' :
-                                    'text-muted-foreground border-border bg-secondary/20'
-                                  }`}>
-                                    {event.type}
-                                  </Badge>
-                                </div>
-                                <p className="text-sm font-medium leading-tight">{event.event}</p>
-                              </div>
-                            </div>
-                          ))}
+                {/* 2. Historical Cases */}
+                {analysisData?.historical_cases?.map((hCase, i) => (
+                    <Card key={`hist-${i}`} className="border-l-4 border-l-blue-500">
+                      <CardHeader className="pb-2">
+                        <div className="flex justify-between items-start">
+                          <div>
+                            <CardTitle className="text-sm font-medium text-muted-foreground">Historic Case Database</CardTitle>
+                            <p className="font-semibold">{hCase.case_id} - {hCase.date}</p>
+                          </div>
+                          <Badge variant="outline">{hCase.match_score}% match</Badge>
                         </div>
-                      )}
-                    </ScrollArea>
-                  </CardContent>
-                </Card>
+                      </CardHeader>
+                      <CardContent className="text-sm text-gray-400">
+                        <p>"{hCase.findings || hCase.description}"</p>
+                        <div className="flex gap-4 mt-3">
+                            <button className="flex items-center text-xs text-blue-400 hover:underline">
+                                <ExternalLink className="w-3 h-3 mr-1" /> View Report
+                            </button>
+                        </div>
+                      </CardContent>
+                    </Card>
+                ))}
+
+                {(!analysisData?.evidence?.length && !analysisData?.historical_cases?.length) && (
+                     <div className="text-center py-8 text-muted-foreground">
+                        No specific manual evidence or historical matches found yet.
+                    </div>
+                )}
+              </TabsContent>
+              
+              <TabsContent value="timeline">
+                 <div className="space-y-4 max-h-[500px] overflow-y-auto pr-2">
+                    {analysisData?.timeline?.map((evt, idx) => (
+                        <div key={idx} className="flex gap-4 relative">
+                            {/* Vertical Line */}
+                            {idx !== (analysisData?.timeline?.length || 0) - 1 && (
+                                <div className="absolute left-[9px] top-6 bottom-[-24px] w-0.5 bg-secondary"></div>
+                            )}
+                            
+                            <div className={`w-5 h-5 rounded-full mt-1 shrink-0 ${
+                                evt.type === 'anomaly' ? 'bg-red-500' : 
+                                evt.type === 'warning' ? 'bg-orange-500' :
+                                evt.type === 'success' ? 'bg-green-500' : 'bg-blue-500'
+                            }`} />
+                            
+                            <Card className="flex-1">
+                                <CardContent className="p-3">
+                                    <div className="flex justify-between mb-1">
+                                        <Badge variant="secondary" className="font-mono text-xs">{evt.time}</Badge>
+                                        <span className="text-xs uppercase text-muted-foreground font-bold">{evt.type}</span>
+                                    </div>
+                                    <p className="text-sm">{evt.event}</p>
+                                </CardContent>
+                            </Card>
+                        </div>
+                    ))}
+                    
+                    {(!analysisData?.timeline || analysisData?.timeline?.length === 0) && (
+                        <div className="text-center py-8 text-muted-foreground">
+                            Waiting for timeline data...
+                        </div>
+                    )}
+                 </div>
               </TabsContent>
             </Tabs>
 
@@ -648,12 +583,12 @@ ${divider}
               </CardHeader>
               <CardContent>
                 <p className="text-sm text-foreground/80 leading-relaxed mb-4">
-                  {analysisData?.root_cause || "Analyzing flight parameters to determine root cause..."}
+                  {reportData?.root_cause || "Analyzing flight parameters to determine root cause..."}
                 </p>
                 <div className="flex items-center justify-between text-xs pt-3 border-t">
                   <span className="text-muted-foreground">System Confidence</span>
                   <Badge className="bg-success/10 text-success border-success/20">
-                    {anomalies[0]?.confidence ? `High (${anomalies[0].confidence}%)` : "Pending Analysis"}
+                     {anomalies[0]?.confidence ? `High (${anomalies.reduce((acc, curr) => acc + (curr.confidence || 0), 0) / anomalies.length}%)` : "Pending Analysis"}
                   </Badge>
                 </div>
               </CardContent>
@@ -690,6 +625,7 @@ ${divider}
                   variant="outline" 
                   className="w-full justify-start text-sm h-9"
                   onClick={() => {
+                    if (!flightData || flightData.length === 0) return;
                     const csvContent = flightData.map(d => 
                       `${d.timestamp},${d.ias},${d.alt},${d.pitch},${d.aoa},${d.flight_case || 'Normal'}`
                     ).join('\n');
