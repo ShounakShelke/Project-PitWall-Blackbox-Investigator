@@ -100,28 +100,12 @@ const Investigation = () => {
             if (data.flight_data && data.flight_data.length > 0) {
                 setFlightData(data.flight_data);
             } else {
-                // Fallback to generated demo data if no real data
-                setFlightData(Array.from({ length: 60 }, (_, i) => ({
-                    time: i,
-                    timestamp: `11:14:${String(i).padStart(2, '0')}`,
-                    ias: 270 - Math.random() * 20 - (i > 25 && i < 45 ? (i - 25) * 2 : 0),
-                    alt: 35000 - (i > 30 ? (i - 30) * 10 : 0),
-                    pitch: 2 + Math.random() * 2 + (i > 25 && i < 45 ? (i - 25) * 0.3 : 0),
-                    aoa: 3 + Math.random() * 2 + (i > 25 && i < 45 ? (i - 25) * 0.5 : 0)
-                })));
+                 setFlightData([]); // No data found
             }
         }
     } catch (e) {
         console.error("Failed to fetch flight data", e);
-        // Use demo data on error
-        setFlightData(Array.from({ length: 60 }, (_, i) => ({
-            time: i,
-            timestamp: `11:14:${String(i).padStart(2, '0')}`,
-            ias: 270 - Math.random() * 20,
-            alt: 35000,
-            pitch: 2 + Math.random() * 2,
-            aoa: 3 + Math.random() * 2
-        })));
+        setFlightData([]);
     }
   };
 
@@ -329,70 +313,80 @@ ${divider}
               </CardHeader>
               <CardContent>
                 <div className="h-80">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <LineChart data={flightData}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                      <XAxis 
-                        dataKey="timestamp" 
-                        stroke="hsl(var(--muted-foreground))"
-                        tick={{ fontSize: 10 }}
-                      />
-                      <YAxis 
-                        yAxisId="left" 
-                        stroke="hsl(var(--muted-foreground))"
-                        tick={{ fontSize: 10 }}
-                      />
-                      <YAxis 
-                        yAxisId="right" 
-                        orientation="right" 
-                        stroke="hsl(var(--muted-foreground))"
-                        tick={{ fontSize: 10 }}
-                      />
-                      <Tooltip content={<CustomTooltip />} />
-                      
-                      {/* Dynamic Anomaly highlight regions */}
-                      {anomalies.map((anomaly) => (
-                        <ReferenceArea 
-                          key={anomaly.id}
-                          yAxisId="left"
-                          x1={anomaly.startTime} 
-                          x2={anomaly.endTime} 
-                          fill="hsl(var(--anomaly))" 
-                          fillOpacity={0.1}
-                          stroke="hsl(var(--anomaly))"
-                          strokeDasharray="3 3"
+                  {flightData.length > 0 ? (
+                    <ResponsiveContainer width="100%" height="100%">
+                      <LineChart data={flightData}>
+                        <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                        <XAxis 
+                          dataKey="timestamp" 
+                          stroke="hsl(var(--muted-foreground))"
+                          tick={{ fontSize: 10 }}
                         />
-                      ))}
-                      
-                      <Line 
-                        yAxisId="left"
-                        type="monotone" 
-                        dataKey="ias" 
-                        stroke="hsl(var(--chart-speed))" 
-                        strokeWidth={2}
-                        dot={false}
-                        name="IAS (kt)"
-                      />
-                      <Line 
-                        yAxisId="right"
-                        type="monotone" 
-                        dataKey="pitch" 
-                        stroke="hsl(var(--chart-pitch))" 
-                        strokeWidth={2}
-                        dot={false}
-                        name="Pitch (°)"
-                      />
-                      <Line 
-                        yAxisId="right"
-                        type="monotone" 
-                        dataKey="aoa" 
-                        stroke="hsl(var(--anomaly))" 
-                        strokeWidth={2}
-                        dot={false}
-                        name="AoA (°)"
-                      />
-                    </LineChart>
-                  </ResponsiveContainer>
+                        <YAxis 
+                          yAxisId="left" 
+                          stroke="hsl(var(--muted-foreground))"
+                          tick={{ fontSize: 10 }}
+                        />
+                        <YAxis 
+                          yAxisId="right" 
+                          orientation="right" 
+                          stroke="hsl(var(--muted-foreground))"
+                          tick={{ fontSize: 10 }}
+                        />
+                        <Tooltip content={<CustomTooltip />} />
+                        
+                        {/* Dynamic Anomaly highlight regions */}
+                        {anomalies.map((anomaly) => (
+                          <ReferenceArea 
+                            key={anomaly.id}
+                            yAxisId="left"
+                            x1={anomaly.startTime} 
+                            x2={anomaly.endTime} 
+                            fill="hsl(var(--anomaly))" 
+                            fillOpacity={0.1}
+                            stroke="hsl(var(--anomaly))"
+                            strokeDasharray="3 3"
+                          />
+                        ))}
+                        
+                        <Line 
+                          yAxisId="left"
+                          type="monotone" 
+                          dataKey="ias" 
+                          stroke="hsl(var(--chart-speed))" 
+                          strokeWidth={2}
+                          dot={false}
+                          name="IAS (kt)"
+                        />
+                        <Line 
+                          yAxisId="right"
+                          type="monotone" 
+                          dataKey="pitch" 
+                          stroke="hsl(var(--chart-pitch))" 
+                          strokeWidth={2}
+                          dot={false}
+                          name="Pitch (°)"
+                        />
+                        <Line 
+                          yAxisId="right"
+                          type="monotone" 
+                          dataKey="aoa" 
+                          stroke="hsl(var(--anomaly))" 
+                          strokeWidth={2}
+                          dot={false}
+                          name="AoA (°)"
+                        />
+                      </LineChart>
+                    </ResponsiveContainer>
+                  ) : (
+                    <div className="flex flex-col items-center justify-center h-full text-muted-foreground bg-secondary/10 rounded-lg border border-dashed">
+                       <Activity className="w-10 h-10 mb-2 opacity-20" />
+                       <p className="font-medium">No Flight Telemetry Data</p>
+                       <p className="text-xs max-w-xs text-center mt-1">
+                         Upload an FDR file (JSON/CSV) in the Chat tab to visualize flight parameters here.
+                       </p>
+                    </div>
+                  )}
                 </div>
               </CardContent>
             </Card>

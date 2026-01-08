@@ -181,57 +181,78 @@ const InvestigationChat = () => {
   const handleNewInvestigation = async () => {
     if (!newInvestigationTitle.trim()) return;
     
-    // Create Investigation
-    const newInv = await createInvestigation(
-      newInvestigationTitle,
-      `FL${Math.floor(1000 + Math.random() * 9000)}`,
-      "A320",
-      user?.id
-    );
+    // Optimistic UI update: Close dialog immediately to prevent user waiting
+    const tempTitle = newInvestigationTitle;
+    setNewInvestigationDialog(false);
+    setNewInvestigationTitle("");
     
-    if (newInv) {
-        // Upload File if selected
-        if (newInvestigationFile) {
-            try {
-                const formData = new FormData();
-                formData.append('file', newInvestigationFile);
-                
-                const response = await fetch(`http://localhost:8000/uploads?investigation_id=${newInv.id}`, {
-                    method: 'POST',
-                    body: formData
-                });
-                
-                if (response.ok) {
-                    await addMessage(newInv.id, {
-                       type: "user",
-                       content: `I have started a new investigation with FDR data file: ${newInvestigationFile.name}. Please analyze.`
+    try {
+        // Create Investigation
+        const newInv = await createInvestigation(
+          tempTitle,
+          `FL${Math.floor(1000 + Math.random() * 9000)}`,
+          "A320",
+          user?.id
+        );
+        
+        if (newInv) {
+            // Navigate immediately
+            navigate(`/chat/${newInv.id}`);
+            
+            // Handle file upload in background
+            if (newInvestigationFile) {
+                try {
+                    toast({
+                      title: "Uploading Flight Data...",
+                      description: "Attaching FDR file to investigation.",
+                    });
+
+                    const formData = new FormData();
+                    formData.append('file', newInvestigationFile);
+                    
+                    const response = await fetch(`http://localhost:8000/uploads?investigation_id=${newInv.id}`, {
+                        method: 'POST',
+                        body: formData
                     });
                     
+                    if (response.ok) {
+                        // Send system message about upload
+                        await addMessage(newInv.id, {
+                           type: "user",
+                           content: `I have started a new investigation with FDR data file: ${newInvestigationFile.name}. Please analyze.`
+                        });
+                        
+                        toast({
+                          title: "Data Uploaded",
+                          description: "Analysis started successfully."
+                        });
+                    }
+                } catch (e) {
+                    console.error("Upload failed", e);
                     toast({
-                      title: "FDR Data Uploaded",
-                      description: "File attached to new investigation."
+                        title: "Upload Warning",
+                        description: "Investigation created, but file upload encounters errors.",
+                        variant: "destructive"
                     });
                 }
-            } catch (e) {
-                console.error("Upload failed", e);
-                toast({
-                    title: "Upload Failed",
-                    description: "Investigation created, but file upload failed.",
-                    variant: "destructive"
-                });
+            } else {
+                 // Just a starter message if no file
+                 await addMessage(newInv.id, {
+                    type: "system",
+                    content: `Investigation '${tempTitle}' initialized. You can now upload FDR data or ask questions.`
+                 });
             }
+            
+            setNewInvestigationFile(null);
         }
-
-        setNewInvestigationDialog(false);
-        setNewInvestigationTitle("");
-        setNewInvestigationFile(null);
+    } catch (e) {
         toast({
-          title: "Investigation Created",
-          description: `Started new investigation: ${newInvestigationTitle}`
+            title: "Creation Failed",
+            description: "Could not create investigation.",
+            variant: "destructive"
         });
-        
-        // Navigate to the new chat
-        navigate(`/chat/${newInv.id}`);
+        // Re-open if failed
+        setNewInvestigationDialog(true);
     }
   };
 

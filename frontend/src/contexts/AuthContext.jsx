@@ -19,17 +19,22 @@ export const AuthProvider = ({ children }) => {
   const API_URL = "http://localhost:8000";
 
   // Check for stored session on mount
+  // Check for stored session on mount
   useEffect(() => {
-    /* 
     const storedUser = localStorage.getItem("aero_user");
     if (storedUser) {
-      const parsedUser = JSON.parse(storedUser);
-      setUser(parsedUser);
-      if (parsedUser.role === 'admin') {
-        fetchAdminData();
+      try {
+        const parsedUser = JSON.parse(storedUser);
+        setUser(parsedUser);
+        if (parsedUser.role === 'admin') {
+           // We can lazily fetch this or wait for component mount, but good to trigger
+           fetchAdminData();
+        }
+      } catch (e) {
+        console.error("Failed to parse stored user", e);
+        localStorage.removeItem("aero_user");
       }
     }
-    */
     setIsLoading(false);
   }, []);
 

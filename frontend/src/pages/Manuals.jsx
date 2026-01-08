@@ -215,28 +215,47 @@ const Manuals = () => {
           {/* Details Sidebar */}
           <div>
             {selectedManual ? (
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-base">{selectedManual.name}</CardTitle>
+              <Card className="h-full flex flex-col">
+                <CardHeader className="pb-2">
+                  <CardTitle className="text-base flex items-center justify-between">
+                    <span className="truncate" title={selectedManual.name}>{selectedManual.name}</span>
+                    <Badge variant="outline">{selectedManual.type}</Badge>
+                  </CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-3">
-                  <div className="grid grid-cols-2 gap-2 text-sm">
+                <CardContent className="space-y-4 flex-1 flex flex-col">
+                  <div className="flex-1 bg-secondary/20 rounded-lg border border-dashed flex items-center justify-center min-h-[300px] relative overflow-hidden group">
+                     {/* Mock Preview - In real app, this would be PDF.js or an iframe if supported */}
+                     <div className="text-center p-6 space-y-2">
+                        <FileText className="w-16 h-16 text-muted-foreground/30 mx-auto" />
+                        <p className="text-sm text-muted-foreground">Preview unavailable for this file type.</p>
+                        <Button 
+                            variant="link" 
+                            className="text-primary"
+                            onClick={() => window.open(`${API_URL}/data/${selectedManual.name}`, '_blank')}
+                        >
+                            Open in new tab to view
+                        </Button>
+                     </div>
+                  </div>
+                  
+                  <div className="grid grid-cols-2 gap-2 text-xs">
                     <div>
-                      <p className="text-muted-foreground">Type</p>
-                      <p className="font-medium">{selectedManual.type}</p>
-                    </div>
-                    <div>
-                      <p className="text-muted-foreground">Date</p>
+                      <p className="text-muted-foreground">Upload Date</p>
                       <p className="font-medium">{selectedManual.date}</p>
                     </div>
+                    <div>
+                      <p className="text-muted-foreground">Size</p>
+                      <p className="font-medium">{selectedManual.size}</p>
+                    </div>
                   </div>
-                  <div className="flex gap-2">
+
+                  <div className="flex gap-2 pt-2">
                     <Button 
                         className="flex-1"
                         onClick={() => window.open(`${API_URL}/data/${selectedManual.name}`, '_blank')}
                     >
                         <ExternalLink className="w-4 h-4 mr-2" />
-                        Open
+                        Open PDF
                     </Button>
                     <Button variant="outline" className="flex-1">
                         <Download className="w-4 h-4 mr-2" />
@@ -246,10 +265,10 @@ const Manuals = () => {
                 </CardContent>
               </Card>
             ) : (
-                <Card className="bg-secondary/10 border-dashed">
+                <Card className="bg-secondary/10 border-dashed h-full flex items-center justify-center">
                     <CardContent className="py-12 text-center text-muted-foreground">
                         <Book className="w-12 h-12 mx-auto mb-4 opacity-50" />
-                        <p>Select a manual to view details</p>
+                        <p>Select a manual from the list to view details</p>
                     </CardContent>
                 </Card>
             )}

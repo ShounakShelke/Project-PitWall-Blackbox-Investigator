@@ -24,11 +24,12 @@ Aerothon Flight Investigator is a comprehensive tool designed for aviation autho
 - Ollama (running locally with `llama3` model)
 
 ### 1. Backend
+Run from the **project root directory**:
 ```bash
-cd backend
-pip install -r requirements.txt
-# Run from root directory
-cd ..
+# Install dependencies
+pip install -r backend/requirements.txt
+
+# Start Server
 uvicorn backend.main:app --host 0.0.0.0 --port 8000 --reload
 ```
 

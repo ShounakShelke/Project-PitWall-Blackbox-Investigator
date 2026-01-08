@@ -16,13 +16,20 @@ Follow these steps to get the AeroInvestigator project up and running locally.
 ---
 
 ## 1. Backend Setup
-1.  **Open a terminal** and navigate to the root directory.
+**IMPORTANT**: All backend commands must be run from the **PROJECT ROOT** folder (`Aerothon-HackStreet`), NOT inside the `backend` folder.
+
+1.  **Open a terminal** in the root directory:
+    ```powershell
+    # Verify you are in the root (should see backend, frontend, folders)
+    ls
+    ```
 2.  **Install dependencies**:
     ```bash
     pip install -r backend/requirements.txt
     ```
 3.  **Initialize & Seed Data** (Optional but recommended):
     ```bash
+    # Set PYTHONPATH to current directory (Windows PowerShell)
     $env:PYTHONPATH="."
     python backend/utils/seed_data_enhanced.py
     ```
@@ -31,6 +38,8 @@ Follow these steps to get the AeroInvestigator project up and running locally.
     uvicorn backend.main:app --host 0.0.0.0 --port 8000 --reload
     ```
     *The API will be available at http://localhost:8000*
+    
+    > **Troubleshooting**: If you see `ModuleNotFoundError: No module named 'backend'`, ensure you are running the command from the root folder, not inside `backend/`.
 
 ---
 
