@@ -79,8 +79,8 @@ def seed_users(conn: sqlite3.Connection) -> None:
         return bcrypt.hashpw(pwd.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
 
     users = [
-        ("auth-001", "admin@aeroinvestigator.gov", "admin123", "admin", "System Administrator", "AeroInvestigator HQ", "active"),
-        ("auth-002", "investigator@ntsb.gov", "ntsb123", "authority", "Dr. John Smith", "NTSB (USA)", "active")
+        ("auth-001", "admin@aeroinvestigator.gov", "admin123", "admin", "ADMIN011", "AeroInvestigator HQ", "active"),
+        ("auth-002", "investigator@ntsb.gov", "ntsb123", "authority", "USER016", "NTSB (USA)", "active")
     ]
     
     for uid, email, pwd, role, name, org, status in users:

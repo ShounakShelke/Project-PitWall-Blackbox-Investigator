@@ -130,7 +130,7 @@ async def get_file_content(file_id: int, db: sqlite3.Connection = Depends(get_db
              with open(file_path, "r", encoding="utf-8") as f:
                  reader = csv.DictReader(f)
                  for i, row_data in enumerate(reader):
-                     if i >= 100: break
+                     if i >= 50000: break # Increased limit for larger preview
                      content.append(row_data)
              return content
         else:

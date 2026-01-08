@@ -48,7 +48,7 @@ def seed_data():
     # 3. Add an Investigation
     print("Creating Investigation Case...")
     inv_id = f"inv-{uuid.uuid4()}"
-    user_id = "auth-002"  # Dr. John Smith
+    user_id = "auth-002"  # USER016
     cursor = conn.cursor()
     
     cursor.execute("""
