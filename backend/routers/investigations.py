@@ -226,7 +226,8 @@ async def get_analysis(inv_id: str, db: sqlite3.Connection = Depends(get_db)):
                         "confidence": 100,
                         "startTime": timestamp,
                         "endTime": timestamp,
-                        "description": f"System triggered warning: {w}"
+                        "description": f"System triggered warning: {w}",
+                        "channels": ["Systems"]
                     })
 
                 for a in r.get("pilot_actions", []):
@@ -278,7 +279,8 @@ async def get_analysis(inv_id: str, db: sqlite3.Connection = Depends(get_db)):
                     "confidence": 98,
                     "startTime": records[len(records)//2].get("timestamp", "").split("T")[-1][:8],
                     "endTime": records[len(records)//2 + 5].get("timestamp", "").split("T")[-1][:8],
-                    "description": "Squawk 7500 detected. Unauthorized cockpit access indications."
+                    "description": "Squawk 7500 detected. Unauthorized cockpit access indications.",
+                    "channels": ["Security", "Transponder"]
                 })
                 timeline.append({
                      "time": records[len(records)//2].get("timestamp", "").split("T")[-1][:8],
