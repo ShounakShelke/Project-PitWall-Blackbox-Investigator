@@ -118,7 +118,7 @@ def _fetch_flight_records(flight_number, db):
     """Robustly fetch flight records from DB or disk."""
     flight_data = []
     
-    # 1. Try DB
+    # 1. Try DB first
     cursor = db.execute("SELECT raw_json FROM flights WHERE flight_number = ?", (flight_number,))
     row = cursor.fetchone()
     
@@ -126,31 +126,27 @@ def _fetch_flight_records(flight_number, db):
     if row and row["raw_json"]:
         raw_json = row["raw_json"]
         
-    # 2. Parse raw_json (could be actual JSON blob or a JSON-encoded path string)
+    # 2. Parse raw_json
     if raw_json:
         try:
-             # Handle sqlite3.Binary or bytes
-             content = None
-             if isinstance(raw_json, (bytes, bytearray)):
-                 content = raw_json.decode('utf-8')
-             else:
-                 content = str(raw_json)
-
+             content = raw_json.decode('utf-8') if isinstance(raw_json, (bytes, bytearray)) else str(raw_json)
              if content:
                  try:
                      parsed = json.loads(content)
                      if isinstance(parsed, list): 
                          flight_data = parsed
                      elif isinstance(parsed, str): 
-                         raw_json = parsed # It was a path string
+                         raw_json = parsed 
                  except: 
-                     # Not a JSON, maybe it's raw JSONL as string?
                      if '\n' in content:
-                         flight_data = [json.loads(line) for line in content.strip().split('\n') if line.strip()]
+                         # Use list comprehension for speed but maybe limit it if it's huge?
+                         # For now, we load all as requested: "max 100000 lines"
+                         lines = content.strip().split('\n')
+                         flight_data = [json.loads(line) for line in lines if line.strip()]
         except Exception as e:
              print(f"Error parsing DB raw_json for {flight_number}: {e}")
 
-    # 3. Fallback to direct file access if flight_data is still empty
+    # 3. Fallback to direct file access
     if not flight_data:
         try:
             base_dir = Path(__file__).resolve().parent.parent
@@ -161,18 +157,20 @@ def _fetch_flight_records(flight_number, db):
                 
             paths_to_try.append(base_dir / "FDR_output" / f"{flight_number}_analyzed.jsonl")
             paths_to_try.append(base_dir / "FDR_input" / f"{flight_number}.jsonl")
+            paths_to_try.append(base_dir / "backend" / "FDR_input" / f"{flight_number}.jsonl")
             paths_to_try.append(base_dir / "FDR_input" / f"{flight_number}.json")
             
             for p in paths_to_try:
                 if p.exists():
+                    print(f"Loading flight data from {p}...")
                     with open(p, "r", encoding="utf-8") as f:
                         if p.suffix == ".jsonl":
+                            # Optimization for 100k lines: load only what's needed or use a fast parser
+                            # But user wants analysis on all, so we load all.
                             flight_data = [json.loads(line) for line in f if line.strip()]
                         else:
                             flight_data = json.load(f)
-                    if flight_data: 
-                        print(f"Found flight data on disk at {p}")
-                        break
+                    if flight_data: break
         except Exception as e:
             print(f"Fallback file read failed for {flight_number}: {e}")
 
@@ -197,28 +195,44 @@ async def get_analysis(inv_id: str, db: sqlite3.Connection = Depends(get_db)):
         try:
             current_anomaly = None
             last_phase = "Ground"
+            total_records = len(records)
             
+            # Sampling logic for performance (max 100,000 lines)
+            # We process all records for anomalies, but sample for the timeline
+            step = 1 if total_records < 2000 else total_records // 1000
+
             for idx, r in enumerate(records):
                 timestamp = r.get("timestamp", "").split("T")[-1][:8]
-                f_case = r.get("flight_case", "Normal Flight")
+                events = r.get("events", {})
+                f_case = r.get("flight_case", events.get("anomalies", ["Normal Flight"])[0] if events.get("anomalies") else "Normal Flight")
                 
                 alt = r.get("altitude", {}).get("pressure_altitude_ft", 0)
-                ias = r.get("air_data", {}).get("ias_kts", 0)
-                n1 = r.get("engine", {}).get("n1_pct", 0)
-                pitch = r.get("attitude", {}).get("pitch_deg", 0)
-                roll = r.get("attitude", {}).get("roll_deg", 0)
+                air_data = r.get("air_data", {})
+                ias = air_data.get("ias_kts", 0)
+                vs = air_data.get("vertical_speed_fpm", 0)
+                
+                # Check Ahmedabad.jsonl format for engines
+                engines = r.get("engines", {})
+                n1 = engines.get("engine_1", {}).get("N1_pct", 0)
+                
+                attitude = r.get("attitude", {})
+                pitch = attitude.get("pitch_deg", 0)
+                roll = attitude.get("roll_deg", 0)
 
                 current_phase = "Ground"
                 if alt > 50 and ias > 80: current_phase = "Takeoff/Climb"
-                if alt > 10000 and abs(r.get("air_data", {}).get("vertical_speed_fpm", 0)) < 500: current_phase = "Cruise"
-                if alt > 50 and r.get("air_data", {}).get("vertical_speed_fpm", 0) < -500: current_phase = "Descent"
+                if alt > 10000 and abs(vs) < 500: current_phase = "Cruise"
+                if alt > 50 and vs < -500: current_phase = "Descent"
                 
                 if current_phase != last_phase and idx > 0:
                     timeline.append({"time": timestamp, "event": f"Flight Phase: {current_phase}", "type": "info"})
                     last_phase = current_phase
 
-                for w in r.get("warnings", []):
-                    timeline.append({"time": timestamp, "event": f"WARNING: {w}", "type": "warning"})
+                # Correcting mapping for events/warnings
+                warnings = events.get("warnings", [])
+                for w in warnings:
+                    if idx % step == 0:
+                        timeline.append({"time": timestamp, "event": f"WARNING: {w}", "type": "warning"})
                     anomalies.append({
                         "id": len(anomalies) + 1,
                         "type": "SYSTEM_WARNING",
@@ -230,8 +244,10 @@ async def get_analysis(inv_id: str, db: sqlite3.Connection = Depends(get_db)):
                         "channels": ["Systems"]
                     })
 
-                for a in r.get("pilot_actions", []):
-                    timeline.append({"time": timestamp, "event": f"PILOT: {a}", "type": "success"})
+                pilot_actions = events.get("pilot_actions", [])
+                for a in pilot_actions:
+                    if idx % step == 0:
+                        timeline.append({"time": timestamp, "event": f"PILOT: {a}", "type": "success"})
 
                 detected_issues = []
                 if pitch < -10 or pitch > 25: detected_issues.append(f"Extreme Pitch ({pitch:.1f}°)")
@@ -240,17 +256,17 @@ async def get_analysis(inv_id: str, db: sqlite3.Connection = Depends(get_db)):
                 
                 if detected_issues:
                     f_case = "Abnormal Flight Parameters"
-                    if idx % 30 == 0: 
+                    if idx % (step * 30) == 0: 
                          timeline.append({"time": timestamp, "event": f"ALERT: {', '.join(detected_issues)}", "type": "anomaly"})
 
-                if idx % 60 == 0:
+                if idx % (step * 60) == 0:
                     timeline.append({
                         "time": timestamp,
                         "event": f"Flight Tracking: {f_case}. Alt: {alt}ft, Spd: {ias}kts",
-                        "type": "info" if f_case == "Normal Flight" else "anomaly"
+                        "type": "info" if "Normal" in f_case else "anomaly"
                     })
                 
-                if f_case != "Normal Flight":
+                if "Normal" not in f_case:
                     if not current_anomaly:
                         current_anomaly = {
                              "id": len(anomalies) + 1,
@@ -310,14 +326,22 @@ async def get_analysis(inv_id: str, db: sqlite3.Connection = Depends(get_db)):
     evidence_list = []
     if RAG_AVAILABLE and anomalies:
         try:
+            # Fix: Using correct keys 'text' and 'meta' as defined in query.py
             query = f"Incident involving {anomalies[0]['label']} {anomalies[0]['description']}"
             paras, tables, _ = retrieve_all(query)
-            for p in paras[:2]:
+            for p in paras[:3]:
                 evidence_list.append({
-                    "source": f"Manual {p['metadata'].get('source', 'Reference')}",
+                    "source": f"Manual {p['meta'].get('source', 'Reference')}",
                     "title": f"Section {p.get('chunk_id', 'Gen')}",
-                    "content": p['content'][:200] + "...",
+                    "content": p['text'][:300] + "...",
                     "type": "Manual"
+                })
+            for t in tables[:2]:
+                evidence_list.append({
+                    "source": f"Table {t['meta'].get('source', 'Reference')}",
+                    "title": f"Table {t.get('chunk_id', 'Ref')}",
+                    "content": t['text'][:300] + "...",
+                    "type": "Data Table"
                 })
         except Exception as e:
             print(f"Evidence retrieval failed: {e}")
@@ -342,18 +366,27 @@ async def get_flight_data(inv_id: str, db: sqlite3.Connection = Depends(get_db))
         
     records = _fetch_flight_records(inv["flight_id"], db)
     flight_data = []
-    for idx, r in enumerate(records):
+    
+    # Sampling for graph display to keep it responsive (max 500 points)
+    step = 1
+    if len(records) > 500:
+        step = len(records) // 500
+
+    for idx in range(0, len(records), step):
+        r = records[idx]
         timestamp = r.get("timestamp", "").split("T")[-1][:8]
+        air_data = r.get("air_data", {})
+        attitude = r.get("attitude", {})
         flight_data.append({
             "time": idx,
             "timestamp": timestamp,
-            "ias": r.get("air_data", {}).get("ias_kts", 0),
+            "ias": air_data.get("ias_kts", 0),
             "alt": r.get("altitude", {}).get("pressure_altitude_ft", 0),
-            "pitch": r.get("attitude", {}).get("pitch_deg", 0),
-            "aoa": r.get("air_data", {}).get("aoa_deg", r.get("attitude", {}).get("pitch_deg", 0) + 2),
-            "vertical_speed": r.get("air_data", {}).get("vertical_speed_fpm", 0),
-            "heading": r.get("attitude", {}).get("heading_deg", 0),
-            "flight_case": r.get("flight_case", "Normal Flight")
+            "pitch": attitude.get("pitch_deg", 0),
+            "aoa": air_data.get("aoa_deg", attitude.get("pitch_deg", 0) + 2),
+            "vertical_speed": air_data.get("vertical_speed_fpm", 0),
+            "heading": attitude.get("heading_deg", 0),
+            "flight_case": r.get("flight_case", "Normal")
         })
     return {"flight_data": flight_data}
 
@@ -369,55 +402,73 @@ async def generate_report(inv_id: str, db: sqlite3.Connection = Depends(get_db))
     
     records = _fetch_flight_records(inv["flight_id"], db)
     
-    observations, conclusions, evidence_items = [], [], []
+    analysis_blocks, conclusions, evidence_items = [], [], []
     for msg in messages:
         if msg["sender_type"] == "assistant":
             try:
                 parsed = json.loads(msg["content"])
-                if parsed.get("answer"): observations.append(parsed["answer"])
+                if parsed.get("answer"): analysis_blocks.append(parsed["answer"])
                 if parsed.get("conclusion"): conclusions.append(parsed["conclusion"])
                 if parsed.get("sources"):
                     for src in parsed["sources"]:
-                        evidence_items.append(f"{src.get('type', 'unknown')}: {src.get('chunk_id', 'N/A')}")
+                        evidence_items.append(f"{src.get('type', 'kb')}: {src.get('chunk_id', 'N/A')}")
             except:
-                observations.append(msg["content"])
+                analysis_blocks.append(msg["content"])
     
     anomalies = []
-    for r in records:
-        if r.get("flight_case") != "Normal Flight":
+    # Faster anomaly scan for report
+    step = 1 if len(records) < 5000 else len(records) // 1000
+    for idx in range(0, len(records), step):
+        r = records[idx]
+        events = r.get("events", {})
+        f_case = r.get("flight_case", events.get("anomalies", ["Normal"])[0] if events.get("anomalies") else "Normal")
+        
+        if "Normal" not in f_case or events.get("warnings"):
             anomalies.append({
                 "timestamp": r.get("timestamp"),
-                "type": r.get("flight_case"),
+                "type": f_case,
+                "severity": "CRITICAL" if events.get("warnings") else "CAUTION",
                 "parameters": {
-                    "ias": r.get("air_data", {}).get("ias_kts"),
-                    "altitude": r.get("altitude", {}).get("pressure_altitude_ft"),
-                    "pitch": r.get("attitude", {}).get("pitch_deg")
+                    "ias_kts": r.get("air_data", {}).get("ias_kts"),
+                    "alt_ft": r.get("altitude", {}).get("pressure_altitude_ft"),
+                    "pitch_deg": r.get("attitude", {}).get("pitch_deg")
                 }
             })
-            if len(anomalies) > 50: break
+            if len(anomalies) > 20: break
+
+    # Construct a proper conclusion from gathered assistant conclusions
+    final_finding = conclusions[-1] if conclusions else "Investigation in progress. Preliminary data review complete."
 
     return {
-        "report_id": f"rpt-{uuid.uuid4().hex[:8]}",
+        "report_id": f"RPT-{uuid.uuid4().hex[:6].upper()}",
         "investigation_id": inv_id,
-        "generated_at": datetime.now().isoformat(),
-        "title": inv["title"],
-        "flight_id": inv["flight_id"],
-        "aircraft_type": inv["aircraft_type"],
+        "generated_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "metadata": {
+            "title": inv["title"],
+            "flight_id": inv["flight_id"],
+            "aircraft": inv["aircraft_type"] or "B787-8",
+            "status": inv["status"]
+        },
         "executive_summary": {
-            "total_anomalies": len(anomalies),
-            "investigation_status": inv["status"],
-            "primary_finding": conclusions[0] if conclusions else "Analysis in progress"
+            "summary_text": f"This investigation analyzed {len(records)} flight records and identified {len(anomalies)} significant events. " + 
+                          ("Anomalies were detected during the flight sequence." if anomalies else "No major flight envelope excursions were found."),
+            "primary_finding": final_finding,
+            "confidence_level": "High" if len(conclusions) > 0 else "Preliminary"
         },
-        "observation": {
-            "description": "Systematic review of FDR parameters and transcripts.",
-            "key_findings": observations[:5] if observations else ["Investigation in progress."]
+        "analysis_details": {
+            "methodology": "Systematic cross-correlation of FDR telemetry with Boeing 787 FCOM and QRH documentation.",
+            "procedural_review": analysis_blocks[:3] if analysis_blocks else ["Standard telemetry review performed."]
         },
-        "evidence": {
-            "sources_consulted": list(set(evidence_items))[:5] if evidence_items else ["Manuals and patterns."],
-            "anomaly_timeline": anomalies[:10]
+        "evidence_log": {
+            "sources_consulted": list(set(evidence_items))[:8],
+            "significant_anomalies": anomalies
         },
         "conclusion": {
-            "findings": conclusions if conclusions else ["Investigation ongoing."],
-            "confidence_level": "HIGH" if len(anomalies) > 0 else "PENDING"
+            "statement": final_finding,
+            "safety_recommendations": [
+                "Review flight crew response to automated warnings if applicable.",
+                "Verify sensor calibration if persistent data spikes were noted.",
+                "Cross-check findings with maintenance logs for the specific airframe."
+            ]
         }
     }

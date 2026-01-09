@@ -109,39 +109,62 @@ def analyze_fdr_file(input_path: str):
     rag_meta = []
     processed_records = []
 
+    rag_texts = []
+    rag_meta = []
+    
     try:
+        # Load all records first for batch processing
         with open(path, "r", encoding="utf-8") as fin:
-            for idx, line in enumerate(fin):
-                if not line.strip(): continue
-                record = json.loads(line)
-                features = json_to_feature_row(record)
+            raw_records = [json.loads(line) for line in fin if line.strip()]
+        
+        total_records = len(raw_records)
+        print(f"Loaded {total_records} records for analysis.")
+        
+        # Batch convert to features
+        feature_rows = []
+        valid_indices = []
+        for idx, record in enumerate(raw_records):
+            feat = json_to_feature_row(record)
+            if feat:
+                feature_rows.append(feat)
+                valid_indices.append(idx)
+        
+        # Batch prediction
+        predictions = ["Normal Flight"] * total_records
+        if feature_rows and model and scaler:
+            try:
+                df = pd.DataFrame(feature_rows)[FEATURE_COLUMNS]
+                df_scaled = scaler.transform(df)
+                pred_classes = model.predict(df_scaled)
+                for i, idx in enumerate(valid_indices):
+                    predictions[idx] = LABEL_MAP.get(pred_classes[i], "Unknown")
+            except Exception as e:
+                print(f"Batch prediction error: {e}")
+        
+        # Post-process and RAG indexing
+        rag_step = max(1, total_records // 200) # Aim for ~200 RAG samples
+        processed_records = []
+        
+        for idx, record in enumerate(raw_records):
+            record["flight_case"] = predictions[idx]
+            record["similarity_score"] = 0.95
+            processed_records.append(record)
+            
+            if idx % rag_step == 0:
+                ts = record.get("timestamp", "").split("T")[-1][:8]
+                text_summary = f"Time {ts}: {predictions[idx]}. IAS {record.get('air_data', {}).get('ias_kts')}kt, Alt {record.get('altitude', {}).get('pressure_altitude_ft')}ft."
+                rag_texts.append(text_summary)
+                rag_meta.append({
+                    "timestamp": record["timestamp"],
+                    "flight_case": predictions[idx],
+                    "text": text_summary,
+                    "chunk_id": f"T-{ts}"
+                })
                 
-                f_case = "Normal Flight"
-                score = 0.95
-                
-                if features:
-                    df = pd.DataFrame([features])[FEATURE_COLUMNS]
-                    df_scaled = scaler.transform(df)
-                    pred_class = model.predict(df_scaled)[0]
-                    f_case = LABEL_MAP.get(pred_class, "Unknown")
-                    
-                record["flight_case"] = f_case
-                record["similarity_score"] = score
-                
-                # RAG metadata (Limit samples to keep RAG indexing fast)
-                if idx % 5 == 0:
-                    ts = record.get("timestamp", "").split("T")[-1][:8]
-                    text_summary = f"Time {ts}: {f_case}. IAS {record.get('air_data', {}).get('ias_kts')}kt, Alt {record.get('altitude', {}).get('pressure_altitude_ft')}ft."
-                    rag_texts.append(text_summary)
-                    rag_meta.append({
-                        "timestamp": record["timestamp"],
-                        "flight_case": f_case,
-                        "text": text_summary
-                    })
-                
-                processed_records.append(record)
     except Exception as e:
-        print(f"Error parsing FDR: {e}")
+        import traceback
+        traceback.print_exc()
+        print(f"Error parsing/analyzing FDR: {e}")
         return None
 
     # Write output

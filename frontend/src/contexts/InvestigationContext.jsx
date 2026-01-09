@@ -80,10 +80,10 @@ export const InvestigationProvider = ({ children }) => {
                         content = parsed.answer || content;
                         confidence = parsed.confidence;
                         citations = parsed.sources?.map(s => ({
-                            source: s.type === 'manual_chunk' ? 'Manual' : 'Flight Record',
-                            section: s.chunk_id,
-                            page: s.pages,
-                            reference: s.flight_id
+                            source: (s.type === 'manual' || s.type === 'manual_chunk' || s.type === 'system') ? 'Manual' : 'Flight Record',
+                            section: s.chunk_id || s.section || 'N/A',
+                            page: s.page || s.pages || s.page_number || '-',
+                            reference: s.source || s.flight_id || s.reference || '-'
                         })) || [];
                     } catch (e) {
                         // Not JSON, keep as is
@@ -172,10 +172,10 @@ export const InvestigationProvider = ({ children }) => {
                type: "assistant", 
                content: isStructured ? data.response.answer : data.response,
                citations: isStructured ? data.response.sources?.map(s => ({
-                   source: s.type === 'manual_chunk' ? 'Manual' : 'Flight Record',
-                   section: s.chunk_id,
-                   page: s.pages,
-                   reference: s.flight_id
+                   source: (s.type === 'manual' || s.type === 'manual_chunk') ? 'Manual' : 'Flight Record',
+                   section: s.chunk_id || 'N/A',
+                   page: s.pages || s.page_number || '-',
+                   reference: s.flight_id || s.source || '-'
                })) : [],
                confidence: isStructured ? data.response.confidence : null,
                timestamp: new Date().toISOString() 
