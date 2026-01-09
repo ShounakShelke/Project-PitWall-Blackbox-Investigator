@@ -2,6 +2,1201 @@
   {
     "timestamp": "2025-02-18T12:00:00Z",
     "flight_case": "Normal Flight",
-    "text": "Time 12:00:00: Normal Flight. IAS 280kt, Alt 35000ft."
+    "text": "Time 10:00:00: Normal Flight. IAS 0kt, Alt 0ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:00:05Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:00:05: Normal Flight. IAS 0kt, Alt 0ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:00:10Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:00:10: Normal Flight. IAS 0kt, Alt 0ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:00:15Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:00:15: Normal Flight. IAS 0kt, Alt 0ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:00:20Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:00:20: Normal Flight. IAS 0kt, Alt 0ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:00:25Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:00:25: Normal Flight. IAS 0kt, Alt 0ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:00:30Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:00:30: Normal Flight. IAS 0kt, Alt 0ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:00:35Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:00:35: Normal Flight. IAS 0kt, Alt 0ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:00:40Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:00:40: Normal Flight. IAS 0kt, Alt 0ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:00:45Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:00:45: Normal Flight. IAS 0kt, Alt 0ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:00:50Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:00:50: Normal Flight. IAS 0kt, Alt 0ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:00:55Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:00:55: Normal Flight. IAS 0kt, Alt 0ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:01:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:01:00: Normal Flight. IAS 15kt, Alt 0ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:01:05Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:01:05: Normal Flight. IAS 15kt, Alt 0ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:01:10Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:01:10: Normal Flight. IAS 15kt, Alt 0ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:01:15Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:01:15: Normal Flight. IAS 15kt, Alt 0ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:01:20Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:01:20: Normal Flight. IAS 15kt, Alt 0ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:01:25Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:01:25: Normal Flight. IAS 15kt, Alt 0ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:01:30Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:01:30: Normal Flight. IAS 15kt, Alt 0ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:01:35Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:01:35: Normal Flight. IAS 15kt, Alt 0ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:01:40Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:01:40: Normal Flight. IAS 15kt, Alt 0ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:01:45Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:01:45: Normal Flight. IAS 15kt, Alt 0ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:01:50Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:01:50: Normal Flight. IAS 15kt, Alt 0ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:01:55Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:01:55: Normal Flight. IAS 15kt, Alt 0ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:02:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:02:00: Normal Flight. IAS 17kt, Alt 48ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:02:05Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:02:05: Normal Flight. IAS 26kt, Alt 304ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:02:10Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:02:10: Normal Flight. IAS 36kt, Alt 562ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:02:15Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:02:15: Normal Flight. IAS 46kt, Alt 819ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:02:20Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:02:20: Normal Flight. IAS 57kt, Alt 1069ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:02:25Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:02:25: Normal Flight. IAS 68kt, Alt 1314ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:02:30Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:02:30: Normal Flight. IAS 78kt, Alt 1561ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:02:35Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:02:35: Normal Flight. IAS 87kt, Alt 1804ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:02:40Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:02:40: Normal Flight. IAS 97kt, Alt 2051ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:02:45Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:02:45: Normal Flight. IAS 108kt, Alt 2287ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:02:50Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:02:50: Normal Flight. IAS 117kt, Alt 2543ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:02:55Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:02:55: Normal Flight. IAS 126kt, Alt 2804ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:03:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:03:00: Normal Flight. IAS 136kt, Alt 3056ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:03:05Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:03:05: Normal Flight. IAS 146kt, Alt 3312ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:03:10Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:03:10: Normal Flight. IAS 155kt, Alt 3568ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:03:15Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:03:15: Normal Flight. IAS 165kt, Alt 3826ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:03:20Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:03:20: Normal Flight. IAS 175kt, Alt 4070ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:03:25Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:03:25: Normal Flight. IAS 185kt, Alt 4320ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:03:30Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:03:30: Normal Flight. IAS 194kt, Alt 4568ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:03:35Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:03:35: Normal Flight. IAS 204kt, Alt 4807ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:03:40Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:03:40: Normal Flight. IAS 214kt, Alt 5060ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:03:45Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:03:45: Normal Flight. IAS 224kt, Alt 5308ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:03:50Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:03:50: Normal Flight. IAS 234kt, Alt 5563ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:03:55Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:03:55: Normal Flight. IAS 243kt, Alt 5799ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:04:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:04:00: Normal Flight. IAS 251kt, Alt 6044ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:04:05Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:04:05: Normal Flight. IAS 251kt, Alt 6284ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:04:10Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:04:10: Normal Flight. IAS 252kt, Alt 6534ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:04:15Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:04:15: Normal Flight. IAS 252kt, Alt 6797ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:04:20Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:04:20: Normal Flight. IAS 252kt, Alt 7050ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:04:25Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:04:25: Normal Flight. IAS 252kt, Alt 7294ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:04:30Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:04:30: Normal Flight. IAS 252kt, Alt 7536ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:04:35Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:04:35: Normal Flight. IAS 252kt, Alt 7783ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:04:40Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:04:40: Normal Flight. IAS 252kt, Alt 8039ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:04:45Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:04:45: Normal Flight. IAS 253kt, Alt 8289ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:04:50Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:04:50: Normal Flight. IAS 253kt, Alt 8539ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:04:55Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:04:55: Normal Flight. IAS 253kt, Alt 8789ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:05:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:05:00: Normal Flight. IAS 254kt, Alt 9020ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:05:05Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:05:05: Normal Flight. IAS 259kt, Alt 9120ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:05:10Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:05:10: Normal Flight. IAS 264kt, Alt 9220ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:05:15Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:05:15: Normal Flight. IAS 269kt, Alt 9320ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:05:20Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:05:20: Normal Flight. IAS 274kt, Alt 9420ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:05:25Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:05:25: Normal Flight. IAS 279kt, Alt 9520ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:05:30Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:05:30: Normal Flight. IAS 284kt, Alt 9620ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:05:35Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:05:35: Normal Flight. IAS 289kt, Alt 9720ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:05:40Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:05:40: Normal Flight. IAS 294kt, Alt 9820ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:05:45Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:05:45: Normal Flight. IAS 299kt, Alt 9920ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:05:50Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:05:50: Normal Flight. IAS 304kt, Alt 10020ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:05:55Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:05:55: Normal Flight. IAS 309kt, Alt 10120ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:06:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:06:00: Normal Flight. IAS 314kt, Alt 10220ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:06:05Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:06:05: Normal Flight. IAS 319kt, Alt 10320ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:06:10Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:06:10: Normal Flight. IAS 324kt, Alt 10420ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:06:15Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:06:15: Normal Flight. IAS 329kt, Alt 10520ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:06:20Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:06:20: Normal Flight. IAS 334kt, Alt 10620ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:06:25Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:06:25: Normal Flight. IAS 339kt, Alt 10720ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:06:30Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:06:30: Normal Flight. IAS 344kt, Alt 10820ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:06:35Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:06:35: Normal Flight. IAS 349kt, Alt 10920ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:06:40Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:06:40: Normal Flight. IAS 354kt, Alt 11020ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:06:45Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:06:45: Normal Flight. IAS 359kt, Alt 11120ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:06:50Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:06:50: Normal Flight. IAS 364kt, Alt 11220ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:06:55Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:06:55: Normal Flight. IAS 369kt, Alt 11320ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:07:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:07:00: Normal Flight. IAS 374kt, Alt 11420ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:07:05Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:07:05: Normal Flight. IAS 379kt, Alt 11520ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:07:10Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:07:10: Normal Flight. IAS 384kt, Alt 11620ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:07:15Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:07:15: Normal Flight. IAS 389kt, Alt 11720ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:07:20Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:07:20: Normal Flight. IAS 394kt, Alt 11820ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:07:25Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:07:25: Normal Flight. IAS 399kt, Alt 11920ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:07:30Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:07:30: Normal Flight. IAS 404kt, Alt 12020ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:07:35Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:07:35: Normal Flight. IAS 409kt, Alt 12120ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:07:40Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:07:40: Normal Flight. IAS 414kt, Alt 12220ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:07:45Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:07:45: Normal Flight. IAS 419kt, Alt 12320ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:07:50Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:07:50: Normal Flight. IAS 424kt, Alt 12420ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:07:55Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:07:55: Normal Flight. IAS 429kt, Alt 12520ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:08:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:08:00: Normal Flight. IAS 434kt, Alt 12620ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:08:05Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:08:05: Normal Flight. IAS 439kt, Alt 12720ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:08:10Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:08:10: Normal Flight. IAS 444kt, Alt 12820ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:08:15Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:08:15: Normal Flight. IAS 449kt, Alt 12920ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:08:20Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:08:20: Normal Flight. IAS 449kt, Alt 13020ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:08:25Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:08:25: Normal Flight. IAS 450kt, Alt 13129ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:08:30Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:08:30: Normal Flight. IAS 451kt, Alt 13360ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:08:35Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:08:35: Normal Flight. IAS 452kt, Alt 13707ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:08:40Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:08:40: Normal Flight. IAS 454kt, Alt 14153ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:08:45Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:08:45: Normal Flight. IAS 455kt, Alt 14678ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:08:50Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:08:50: Normal Flight. IAS 455kt, Alt 15254ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:08:55Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:08:55: Normal Flight. IAS 457kt, Alt 15852ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:09:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:09:00: Normal Flight. IAS 455kt, Alt 16441ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:09:05Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:09:05: Normal Flight. IAS 454kt, Alt 16991ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:09:10Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:09:10: Normal Flight. IAS 456kt, Alt 17473ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:09:15Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:09:15: Normal Flight. IAS 456kt, Alt 17865ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:09:20Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:09:20: Normal Flight. IAS 456kt, Alt 18147ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:09:25Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:09:25: Normal Flight. IAS 457kt, Alt 18309ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:09:30Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:09:30: Normal Flight. IAS 455kt, Alt 18346ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:09:35Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:09:35: Normal Flight. IAS 457kt, Alt 18263ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:09:40Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:09:40: Normal Flight. IAS 460kt, Alt 18071ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:09:45Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:09:45: Normal Flight. IAS 459kt, Alt 17788ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:09:50Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:09:50: Normal Flight. IAS 461kt, Alt 17438ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:09:55Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:09:55: Normal Flight. IAS 459kt, Alt 17049ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:10:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:10:00: Normal Flight. IAS 459kt, Alt 16651ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:10:05Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:10:05: Normal Flight. IAS 458kt, Alt 16275ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:10:10Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:10:10: Normal Flight. IAS 457kt, Alt 15951ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:10:15Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:10:15: Normal Flight. IAS 458kt, Alt 15705ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:10:20Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:10:20: Normal Flight. IAS 456kt, Alt 15559ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:10:25Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:10:25: Normal Flight. IAS 457kt, Alt 15528ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:10:30Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:10:30: Normal Flight. IAS 457kt, Alt 15620ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:10:35Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:10:35: Normal Flight. IAS 458kt, Alt 15836ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:10:40Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:10:40: Normal Flight. IAS 455kt, Alt 16168ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:10:45Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:10:45: Normal Flight. IAS 452kt, Alt 16602ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:10:50Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:10:50: Normal Flight. IAS 452kt, Alt 17118ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:10:55Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:10:55: Normal Flight. IAS 450kt, Alt 17688ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:11:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:11:00: Normal Flight. IAS 451kt, Alt 18285ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:11:05Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:11:05: Normal Flight. IAS 450kt, Alt 18877ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:11:10Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:11:10: Normal Flight. IAS 451kt, Alt 19434ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:11:15Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:11:15: Normal Flight. IAS 454kt, Alt 19927ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:11:20Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:11:20: Normal Flight. IAS 454kt, Alt 20332ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:11:25Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:11:25: Normal Flight. IAS 454kt, Alt 20630ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:11:30Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:11:30: Normal Flight. IAS 453kt, Alt 20808ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:11:35Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:11:35: Normal Flight. IAS 453kt, Alt 20862ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:11:40Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:11:40: Normal Flight. IAS 453kt, Alt 20794ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:11:45Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:11:45: Normal Flight. IAS 450kt, Alt 20616ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:11:50Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:11:50: Normal Flight. IAS 449kt, Alt 20344ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:11:55Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:11:55: Normal Flight. IAS 450kt, Alt 20001ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:12:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:12:00: Normal Flight. IAS 450kt, Alt 19615ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:12:05Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:12:05: Normal Flight. IAS 450kt, Alt 19216ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:12:10Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:12:10: Normal Flight. IAS 450kt, Alt 18836ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:12:15Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:12:15: Normal Flight. IAS 451kt, Alt 18504ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:12:20Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:12:20: Normal Flight. IAS 450kt, Alt 18246ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:12:25Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:12:25: Normal Flight. IAS 450kt, Alt 18086ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:12:30Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:12:30: Normal Flight. IAS 452kt, Alt 18039ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:12:35Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:12:35: Normal Flight. IAS 453kt, Alt 18114ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:12:40Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:12:40: Normal Flight. IAS 453kt, Alt 18314ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:12:45Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:12:45: Normal Flight. IAS 454kt, Alt 18631ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:12:50Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:12:50: Normal Flight. IAS 452kt, Alt 19053ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:12:55Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:12:55: Normal Flight. IAS 452kt, Alt 19559ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:13:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:13:00: Normal Flight. IAS 451kt, Alt 20124ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:13:05Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:13:05: Normal Flight. IAS 453kt, Alt 20719ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:13:10Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:13:10: Normal Flight. IAS 454kt, Alt 21313ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:13:15Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:13:15: Normal Flight. IAS 455kt, Alt 21877ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:13:20Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:13:20: Normal Flight. IAS 455kt, Alt 22380ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:13:25Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:13:25: Normal Flight. IAS 454kt, Alt 22797ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:13:30Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:13:30: Normal Flight. IAS 454kt, Alt 23110ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:13:35Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:13:35: Normal Flight. IAS 455kt, Alt 23305ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:13:40Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:13:40: Normal Flight. IAS 457kt, Alt 23375ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:13:45Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:13:45: Normal Flight. IAS 458kt, Alt 23323ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:13:50Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:13:50: Normal Flight. IAS 459kt, Alt 23159ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:13:55Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:13:55: Normal Flight. IAS 460kt, Alt 22898ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:14:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:14:00: Normal Flight. IAS 460kt, Alt 22563ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:14:05Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:14:05: Normal Flight. IAS 460kt, Alt 22181ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:14:10Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:14:10: Normal Flight. IAS 460kt, Alt 21782ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:14:15Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:14:15: Normal Flight. IAS 460kt, Alt 21398ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:14:20Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:14:20: Normal Flight. IAS 459kt, Alt 21057ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:14:25Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:14:25: Normal Flight. IAS 461kt, Alt 20788ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:14:30Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:14:30: Normal Flight. IAS 459kt, Alt 20614ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:14:35Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:14:35: Normal Flight. IAS 460kt, Alt 20551ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:14:40Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:14:40: Normal Flight. IAS 460kt, Alt 20610ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:14:45Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:14:45: Normal Flight. IAS 460kt, Alt 20794ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:14:50Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:14:50: Normal Flight. IAS 460kt, Alt 21096ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:14:55Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:14:55: Normal Flight. IAS 459kt, Alt 21505ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:15:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:15:00: Normal Flight. IAS 457kt, Alt 22001ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:15:05Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:15:05: Normal Flight. IAS 457kt, Alt 22560ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:15:10Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:15:10: Normal Flight. IAS 456kt, Alt 23153ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:15:15Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:15:15: Normal Flight. IAS 455kt, Alt 23749ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:15:20Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:15:20: Normal Flight. IAS 456kt, Alt 24318ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:15:25Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:15:25: Normal Flight. IAS 457kt, Alt 24830ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:15:30Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:15:30: Normal Flight. IAS 456kt, Alt 25261ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:15:35Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:15:35: Normal Flight. IAS 456kt, Alt 25588ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:15:40Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:15:40: Normal Flight. IAS 457kt, Alt 25799ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:15:45Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:15:45: Normal Flight. IAS 457kt, Alt 25886ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:15:50Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:15:50: Normal Flight. IAS 459kt, Alt 25850ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:15:55Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:15:55: Normal Flight. IAS 459kt, Alt 25700ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:16:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:16:00: Normal Flight. IAS 460kt, Alt 25450ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:16:05Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:16:05: Normal Flight. IAS 461kt, Alt 25124ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:16:10Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:16:10: Normal Flight. IAS 462kt, Alt 24747ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:16:15Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:16:15: Normal Flight. IAS 461kt, Alt 24348ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:16:20Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:16:20: Normal Flight. IAS 459kt, Alt 23960ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:16:25Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:16:25: Normal Flight. IAS 458kt, Alt 23612ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:16:30Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:16:30: Normal Flight. IAS 459kt, Alt 23332ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:16:35Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:16:35: Normal Flight. IAS 457kt, Alt 23144ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:16:40Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:16:40: Normal Flight. IAS 456kt, Alt 23042ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:16:45Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:16:45: Normal Flight. IAS 451kt, Alt 22892ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:16:50Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:16:50: Normal Flight. IAS 446kt, Alt 22742ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:16:55Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:16:55: Normal Flight. IAS 441kt, Alt 22592ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:17:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:17:00: Normal Flight. IAS 436kt, Alt 22442ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:17:05Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:17:05: Normal Flight. IAS 431kt, Alt 22292ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:17:10Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:17:10: Normal Flight. IAS 426kt, Alt 22142ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:17:15Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:17:15: Normal Flight. IAS 421kt, Alt 21992ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:17:20Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:17:20: Normal Flight. IAS 416kt, Alt 21842ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:17:25Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:17:25: Normal Flight. IAS 411kt, Alt 21692ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:17:30Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:17:30: Normal Flight. IAS 406kt, Alt 21542ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:17:35Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:17:35: Normal Flight. IAS 401kt, Alt 21392ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:17:40Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:17:40: Normal Flight. IAS 396kt, Alt 21242ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:17:45Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:17:45: Normal Flight. IAS 391kt, Alt 21092ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:17:50Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:17:50: Normal Flight. IAS 386kt, Alt 20942ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:17:55Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:17:55: Normal Flight. IAS 381kt, Alt 20792ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:18:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:18:00: Normal Flight. IAS 376kt, Alt 20642ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:18:05Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:18:05: Normal Flight. IAS 371kt, Alt 20492ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:18:10Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:18:10: Normal Flight. IAS 366kt, Alt 20342ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:18:15Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:18:15: Normal Flight. IAS 361kt, Alt 20192ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:18:20Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:18:20: Normal Flight. IAS 356kt, Alt 20042ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:18:25Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:18:25: Normal Flight. IAS 351kt, Alt 19892ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:18:30Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:18:30: Normal Flight. IAS 346kt, Alt 19742ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:18:35Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:18:35: Normal Flight. IAS 341kt, Alt 19592ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:18:40Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:18:40: Normal Flight. IAS 336kt, Alt 19442ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:18:45Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:18:45: Normal Flight. IAS 331kt, Alt 19292ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:18:50Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:18:50: Normal Flight. IAS 326kt, Alt 19142ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:18:55Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:18:55: Normal Flight. IAS 321kt, Alt 18992ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:19:00Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:19:00: Normal Flight. IAS 316kt, Alt 18842ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:19:05Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:19:05: Normal Flight. IAS 311kt, Alt 18692ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:19:10Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:19:10: Normal Flight. IAS 306kt, Alt 18542ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:19:15Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:19:15: Normal Flight. IAS 301kt, Alt 18392ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:19:20Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:19:20: Normal Flight. IAS 296kt, Alt 18242ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:19:25Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:19:25: Normal Flight. IAS 291kt, Alt 18092ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:19:30Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:19:30: Normal Flight. IAS 286kt, Alt 17942ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:19:35Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:19:35: Normal Flight. IAS 281kt, Alt 17792ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:19:40Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:19:40: Normal Flight. IAS 276kt, Alt 17642ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:19:45Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:19:45: Normal Flight. IAS 271kt, Alt 17492ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:19:50Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:19:50: Normal Flight. IAS 266kt, Alt 17342ft."
+  },
+  {
+    "timestamp": "2025-05-20T10:19:55Z",
+    "flight_case": "Normal Flight",
+    "text": "Time 10:19:55: Normal Flight. IAS 261kt, Alt 17192ft."
   }
 ]

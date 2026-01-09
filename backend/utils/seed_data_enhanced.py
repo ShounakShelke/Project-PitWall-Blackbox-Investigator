@@ -6,7 +6,6 @@ import json
 from pathlib import Path
 from datetime import datetime
 
-# Add the project root to sys.path to allow imports from backend
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 sys.path.append(str(BASE_DIR))
 

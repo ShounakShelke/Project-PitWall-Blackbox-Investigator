@@ -416,7 +416,7 @@ ${divider}
                             <Clock className="w-3 h-3" />
                             {anomaly.startTime} - {anomaly.endTime}
                           </span>
-                          <span>Channels: {anomaly.channels.join(', ')}</span>
+                          <span>Channels: {(anomaly.channels || []).join(', ')}</span>
                         </div>
                       </div>
                     ))

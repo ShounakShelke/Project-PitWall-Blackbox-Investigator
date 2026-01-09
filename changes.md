@@ -1,0 +1,12 @@
+- the answers generated from llama at the chatbot must have the answer from fdr + manual (mixed) 
+- the evidence is not seen in manuals cards in the chatbot
+- root cause analysis is very slow
+- change the format of concise summary
+- proper conclusion 
+- case analysis must be proper formated and correct
+- chatbot can also answer basic questions & basic questions related to the aero & all flight related parts
+- fdr input format expected in same format as Ahemdabad.jsonl in fdr_input folder & sample input folder
+- jailbreaking 
+- evidence & conclusion is static in query.py 
+- uploaded fdr must work for jsonl files with maximum 100000 lines 
+- 
