@@ -54,21 +54,27 @@ const InvestigationChat = () => {
   const [newInvestigationFile, setNewInvestigationFile] = useState(null);
   const [fdrUploadDialog, setFdrUploadDialog] = useState(false);
   const [isUploadingFDR, setIsUploadingFDR] = useState(false);
+  const [renameDialog, setRenameDialog] = useState(false);
+  const [deleteDialog, setDeleteDialog] = useState(false);
+  const [selectedInvestigation, setSelectedInvestigation] = useState(null);
+  const [newTitle, setNewTitle] = useState("");
   const messagesEndRef = useRef(null);
   const fileInputRef = useRef(null);
   const { toast } = useToast();
   const navigate = useNavigate();
   const { id } = useParams();
-  
+
   const { user, logout } = useAuth();
-  const { 
-    investigations, 
-    activeInvestigation, 
-    createInvestigation, 
+  const {
+    investigations,
+    activeInvestigation,
+    createInvestigation,
     selectInvestigation,
     addMessage,
     getInvestigationMessages,
     getUserInvestigations,
+    renameInvestigation,
+    deleteInvestigation,
     getActiveInvestigationData
   } = useInvestigation();
 
@@ -267,7 +273,7 @@ const InvestigationChat = () => {
   };
 
   const handleCopyCitation = (citation) => {
-    const citationText = citation.section 
+    const citationText = citation.section
       ? `${citation.source} — ${citation.section} (p. ${citation.page})`
       : `${citation.source} — ${citation.reference}`;
     navigator.clipboard.writeText(citationText);
@@ -277,13 +283,65 @@ const InvestigationChat = () => {
     });
   };
 
+  const handleRenameInvestigation = async () => {
+    if (!newTitle.trim() || !selectedInvestigation) return;
+
+    try {
+      await renameInvestigation(selectedInvestigation.id, { title: newTitle });
+      setRenameDialog(false);
+      setSelectedInvestigation(null);
+      setNewTitle("");
+      toast({
+        title: "Investigation Renamed",
+        description: "The investigation has been successfully renamed."
+      });
+    } catch (error) {
+      toast({
+        title: "Rename Failed",
+        description: "Failed to rename the investigation.",
+        variant: "destructive"
+      });
+    }
+  };
+
+  const handleDeleteInvestigation = async () => {
+    if (!selectedInvestigation) return;
+
+    try {
+      await deleteInvestigation(selectedInvestigation.id);
+      setDeleteDialog(false);
+      setSelectedInvestigation(null);
+
+      // If the deleted investigation was active, navigate away
+      if (activeInvestigation === selectedInvestigation.id) {
+        const remainingInvestigations = userInvestigations.filter(inv => inv.id !== selectedInvestigation.id);
+        if (remainingInvestigations.length > 0) {
+          navigate(`/chat/${remainingInvestigations[0].id}`);
+        } else {
+          navigate("/chat");
+        }
+      }
+
+      toast({
+        title: "Investigation Deleted",
+        description: "The investigation has been successfully deleted."
+      });
+    } catch (error) {
+      toast({
+        title: "Delete Failed",
+        description: "Failed to delete the investigation.",
+        variant: "destructive"
+      });
+    }
+  };
+
 
   return (
     <div className="h-screen w-full bg-background flex overflow-hidden">
       {/* Sidebar */}
       <aside 
         className={`bg-navy text-navy-foreground flex flex-col transition-all duration-300 relative z-40 ${
-          sidebarCollapsed ? 'w-16' : 'w-72'
+          sidebarCollapsed ? 'w-16' : 'w-100'
         }`}
       >
         {/* Sidebar Header */}
@@ -306,7 +364,7 @@ const InvestigationChat = () => {
         {/* Toggle Button */}
         <button
           onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
-          className="absolute -right-3 top-20 w-6 h-6 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-lg hover:bg-primary/90 transition-colors z-50"
+          className="absolute -right-3 top-20 mt-1 w-6 h-6 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-lg hover:bg-primary/90 transition-colors z-50"
         >
           {sidebarCollapsed ? <ChevronRight className="w-3 h-3" /> : <ChevronLeft className="w-3 h-3" />}
         </button>
@@ -315,12 +373,12 @@ const InvestigationChat = () => {
         <div className="p-3 shrink-0">
           <Tooltip>
             <TooltipTrigger asChild>
-              <Button 
+              <Button
                 onClick={() => setNewInvestigationDialog(true)}
-                className={`w-full justify-center gap-2 ${sidebarCollapsed ? 'px-2' : ''}`}
+                className={`w-full justify-center gap-2 p-3 ${sidebarCollapsed ? 'px-2' : ''}`}
                 variant="outline"
               >
-                <Plus className="w-4 h-4" />
+                <Plus className="w-4 h-t" />
                 {!sidebarCollapsed && <span>New Investigation</span>}
               </Button>
             </TooltipTrigger>
@@ -328,56 +386,8 @@ const InvestigationChat = () => {
           </Tooltip>
         </div>
 
-        {/* Conversations List */}
-        <ScrollArea className="flex-1 px-3">
-          {!sidebarCollapsed && (
-            <p className="text-xs text-sidebar-foreground/50 px-2 py-2 uppercase tracking-wider">
-              Recent Investigations
-            </p>
-          )}
-          <div className="space-y-1 pb-4">
-            {userInvestigations.map((inv) => (
-              <Tooltip key={inv.id}>
-                <TooltipTrigger asChild>
-                  <button
-                    onClick={() => navigate(`/chat/${inv.id}`)}
-                    className={`w-full text-left px-3 py-2 rounded-lg transition-colors flex items-center gap-2 group ${
-                      activeInvestigation === inv.id 
-                        ? 'bg-sidebar-accent text-sidebar-accent-foreground' 
-                        : 'hover:bg-sidebar-accent/50 text-sidebar-foreground/80'
-                    }`}
-                  >
-                    <MessageSquare className="w-4 h-4 shrink-0" />
-                    {!sidebarCollapsed && (
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm">{inv.title}</p>
-                        <div className="flex items-center gap-2">
-                          <p className="text-xs text-sidebar-foreground/50">{inv.date}</p>
-                          {inv.anomaliesCount > 0 && (
-                            <Badge variant="outline" className="text-xs px-1 py-0 h-4 text-anomaly border-anomaly/30">
-                              {inv.anomaliesCount}
-                            </Badge>
-                          )}
-                        </div>
-                      </div>
-                    )}
-                  </button>
-                </TooltipTrigger>
-                {sidebarCollapsed && <TooltipContent side="right">{inv.title}</TooltipContent>}
-              </Tooltip>
-            ))}
-          </div>
-        </ScrollArea>
-
-        {/* User Info & Sidebar Footer */}
-        <div className="border-t border-sidebar-border p-3 space-y-1 shrink-0">
-          {!sidebarCollapsed && user && (
-            <div className="px-3 py-2 mb-2">
-              <p className="text-sm font-medium truncate">{user.name}</p>
-              <p className="text-xs text-sidebar-foreground/50 truncate">{user.email}</p>
-            </div>
-          )}
-          
+        {/* Navigation Links */}
+        <div className="px-3 space-y-1 shrink-0">
           <Tooltip>
             <TooltipTrigger asChild>
               <Link
@@ -403,20 +413,109 @@ const InvestigationChat = () => {
             </TooltipTrigger>
             {sidebarCollapsed && <TooltipContent side="right">Manuals</TooltipContent>}
           </Tooltip>
+        </div>
 
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Link
-                to="/settings"
-                className={`flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-sidebar-accent/50 transition-colors text-sidebar-foreground/80 ${sidebarCollapsed ? 'justify-center' : ''}`}
-              >
-                <Settings className="w-4 h-4" />
-                {!sidebarCollapsed && <span className="text-sm">Settings</span>}
-              </Link>
-            </TooltipTrigger>
-            {sidebarCollapsed && <TooltipContent side="right">Settings</TooltipContent>}
-          </Tooltip>
+        {/* Conversations List */}
+        <ScrollArea className="flex-1 px-3">
+          {!sidebarCollapsed && (
+            <p className="text-xs text-sidebar-foreground/50 px-2 py-2 uppercase tracking-wider">
+              Recent Investigations
+            </p>
+          )}
+          <div className="space-y-1 pb-4">
+            {userInvestigations.map((inv) => (
+              <Tooltip key={inv.id}>
+                <TooltipTrigger asChild>
+                  <div className={`w-full rounded-lg transition-colors flex items-center gap-2 group ${
+                    activeInvestigation === inv.id
+                      ? 'bg-sidebar-accent text-sidebar-accent-foreground'
+                      : 'hover:bg-sidebar-accent/50 text-sidebar-foreground/80'
+                  }`}>
+                    <button
+                      onClick={() => navigate(`/chat/${inv.id}`)}
+                      className="flex-1 text-left px-3 py-2 flex items-center gap-2"
+                    >
+                      <MessageSquare className="w-4 h-4 shrink-0" />
+                      {!sidebarCollapsed && (
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-sm">{inv.title}</p>
+                          <div className="flex items-center gap-2">
+                            <p className="text-xs text-sidebar-foreground/50">{inv.date}</p>
+                            {inv.anomaliesCount > 0 && (
+                              <Badge variant="outline" className="text-xs px-1 py-0 h-4 text-anomaly border-anomaly/30">
+                                {inv.anomaliesCount}
+                              </Badge>
+                            )}
+                          </div>
+                        </div>
+                      )}
+                    </button>
+                    {!sidebarCollapsed && (
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity"
+                          >
+                            <MoreVertical className="w-3 h-3" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuItem
+                            onClick={() => {
+                              setSelectedInvestigation(inv);
+                              setNewTitle(inv.title);
+                              setRenameDialog(true);
+                            }}
+                          >
+                            Rename
+                          </DropdownMenuItem>
+                          <DropdownMenuItem
+                            onClick={() => {
+                              setSelectedInvestigation(inv);
+                              setDeleteDialog(true);
+                            }}
+                            className="text-destructive"
+                          >
+                            Delete
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    )}
+                  </div>
+                </TooltipTrigger>
+                {sidebarCollapsed && <TooltipContent side="right">{inv.title}</TooltipContent>}
+              </Tooltip>
+            ))}
+          </div>
+        </ScrollArea>
 
+        {/* User Info */}
+        <div className="border-t border-sidebar-border p-3 shrink-0">
+          {!sidebarCollapsed && user && (
+            <div className="px-3 py-0">
+              <p className="text-sm font-medium truncate">{user.name}</p>
+              <p className="text-xs text-sidebar-foreground/50 truncate">{user.email}</p>
+            </div>
+          )}
+        </div>
+
+       <Tooltip>
+          <TooltipTrigger asChild>
+            <Link
+              to="/settings"
+              className={`flex items-center gap-2 ms-2 px-3 py-2 rounded-lg hover:bg-sidebar-accent/50 transition-colors text-sidebar-foreground/80 ${sidebarCollapsed ? 'justify-center' : ''}`}
+            >
+              <Settings className="w-4 h-4" />
+              {!sidebarCollapsed && <span className="text-sm">Settings</span>}
+            </Link>
+          </TooltipTrigger>
+          {sidebarCollapsed && <TooltipContent side="right">Settings</TooltipContent>}
+        </Tooltip>
+        
+        {/* Logout */}
+        <div className="p-3 shrink-0">
           <Tooltip>
             <TooltipTrigger asChild>
               <button
@@ -514,28 +613,57 @@ const InvestigationChat = () => {
                 
                 <div className={`max-w-2xl ${msg.type === 'user' ? 'order-first' : ''}`}>
                   <div className={`rounded-xl p-4 ${
-                    msg.type === 'user' 
-                      ? 'bg-primary text-primary-foreground' 
+                    msg.type === 'user'
+                      ? 'bg-primary text-primary-foreground'
                       : msg.type === 'system'
                         ? 'bg-secondary'
                         : 'bg-card border border-border'
                   }`}>
                     <div className="whitespace-pre-wrap text-sm leading-relaxed">
-                      {msg.content}
+                      {typeof msg.content === 'object' ? (
+                        <div className="space-y-3">
+                          {msg.content.Observation && (
+                            <div>
+                              <h4 className="font-semibold text-sm mb-1">Observation:</h4>
+                              <p className="text-sm">{msg.content.Observation}</p>
+                            </div>
+                          )}
+                          {msg.content.Evidence && (
+                            <div>
+                              <h4 className="font-semibold text-sm mb-1">Evidence:</h4>
+                              <p className="text-sm">{msg.content.Evidence}</p>
+                            </div>
+                          )}
+                          {msg.content.Reasoning && (
+                            <div>
+                              <h4 className="font-semibold text-sm mb-1">Reasoning:</h4>
+                              <p className="text-sm">{msg.content.Reasoning}</p>
+                            </div>
+                          )}
+                          {msg.content.Conclusion && (
+                            <div>
+                              <h4 className="font-semibold text-sm mb-1">Conclusion:</h4>
+                              <p className="text-sm">{msg.content.Conclusion}</p>
+                            </div>
+                          )}
+                        </div>
+                      ) : (
+                        msg.content
+                      )}
                     </div>
                   </div>
 
                   {/* Anomaly Highlight */}
                   {msg.anomalyHighlight && (
-                    <div className="mt-3 p-3 rounded-lg anomaly-marker">
+                    <div className="mt-3 p-3 rounded-lg bg-primary text-primary-foreground">
                       <div className="flex items-center gap-2 mb-2">
-                        <AlertTriangle className="w-4 h-4 text-anomaly" />
+                        <AlertTriangle className="w-4 h-4 text-primary-foreground" />
                         <span className="font-medium text-sm">Pattern Detected</span>
-                        <Badge className="bg-anomaly/10 text-anomaly border-anomaly/20 text-xs">
+                        <Badge className="bg-primary-foreground/20 text-primary-foreground border-primary-foreground/30 text-xs">
                           {Math.round(msg.anomalyHighlight.confidence * 100)}% confidence
                         </Badge>
                       </div>
-                      <p className="text-xs text-muted-foreground">
+                      <p className="text-xs text-primary-foreground/80">
                         Type: {msg.anomalyHighlight.type} | Time: {msg.anomalyHighlight.timeRange}
                       </p>
                     </div>
@@ -621,7 +749,7 @@ const InvestigationChat = () => {
         {/* Input Area */}
         <div className="border-t border-border p-4 bg-background">
           <form onSubmit={handleSendMessage} className="max-w-4xl mx-auto">
-            <div className="flex gap-3">
+            <div className="flex gap-3 mt-2">
               <Input
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
@@ -658,8 +786,8 @@ const InvestigationChat = () => {
             />
             <div className="mt-4">
                 <p className="text-sm font-medium mb-2">Upload FDR Data (Optional)</p>
-                <Input 
-                    type="file" 
+                <Input
+                    type="file"
                     accept=".json,.jsonl,.csv"
                     onChange={(e) => setNewInvestigationFile(e.target.files?.[0])}
                 />
@@ -671,6 +799,54 @@ const InvestigationChat = () => {
             </Button>
             <Button onClick={handleNewInvestigation} disabled={!newInvestigationTitle.trim()}>
               Create Investigation
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Rename Investigation Dialog */}
+      <Dialog open={renameDialog} onOpenChange={setRenameDialog}>
+        <DialogContent className="bg-card">
+          <DialogHeader>
+            <DialogTitle>Rename Investigation</DialogTitle>
+            <DialogDescription>
+              Enter a new title for this investigation.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="py-4">
+            <Input
+              placeholder="New investigation title"
+              value={newTitle}
+              onChange={(e) => setNewTitle(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && handleRenameInvestigation()}
+            />
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setRenameDialog(false)}>
+              Cancel
+            </Button>
+            <Button onClick={handleRenameInvestigation} disabled={!newTitle.trim()}>
+              Rename
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Investigation Dialog */}
+      <Dialog open={deleteDialog} onOpenChange={setDeleteDialog}>
+        <DialogContent className="bg-card">
+          <DialogHeader>
+            <DialogTitle>Delete Investigation</DialogTitle>
+            <DialogDescription>
+              Are you sure you want to delete "{selectedInvestigation?.title}"? This action cannot be undone.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setDeleteDialog(false)}>
+              Cancel
+            </Button>
+            <Button variant="destructive" onClick={handleDeleteInvestigation}>
+              Delete
             </Button>
           </DialogFooter>
         </DialogContent>

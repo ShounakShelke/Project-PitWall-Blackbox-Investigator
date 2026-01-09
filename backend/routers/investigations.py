@@ -6,7 +6,7 @@ import json
 import os
 from datetime import datetime
 from pathlib import Path
-from ..schemas import InvestigationCreate, MessageCreate
+from ..schemas import InvestigationCreate, InvestigationUpdate, MessageCreate
 from ..utils.db_init import init_db
 
 try:
@@ -355,18 +355,48 @@ async def get_flight_data(inv_id: str, db: sqlite3.Connection = Depends(get_db))
         })
     return {"flight_data": flight_data}
 
+@router.put("/{inv_id}")
+async def update_investigation(inv_id: str, update: InvestigationUpdate, db: sqlite3.Connection = Depends(get_db)):
+    db.row_factory = sqlite3.Row
+    cursor = db.execute("SELECT * FROM investigations WHERE investigation_id = ?", (inv_id,))
+    inv = cursor.fetchone()
+    if not inv:
+        raise HTTPException(status_code=404, detail="Investigation not found")
+
+    if update.title is not None:
+        db.execute("UPDATE investigations SET title = ? WHERE investigation_id = ?", (update.title, inv_id))
+        db.commit()
+
+    return {"message": "Investigation updated successfully"}
+
+@router.delete("/{inv_id}")
+async def delete_investigation(inv_id: str, db: sqlite3.Connection = Depends(get_db)):
+    db.row_factory = sqlite3.Row
+    cursor = db.execute("SELECT * FROM investigations WHERE investigation_id = ?", (inv_id,))
+    inv = cursor.fetchone()
+    if not inv:
+        raise HTTPException(status_code=404, detail="Investigation not found")
+
+    # Delete associated messages first
+    db.execute("DELETE FROM investigation_chats WHERE investigation_id = ?", (inv_id,))
+    # Delete the investigation
+    db.execute("DELETE FROM investigations WHERE investigation_id = ?", (inv_id,))
+    db.commit()
+
+    return {"message": "Investigation deleted successfully"}
+
 @router.get("/{inv_id}/report")
 async def generate_report(inv_id: str, db: sqlite3.Connection = Depends(get_db)):
     db.row_factory = sqlite3.Row
     cursor = db.execute("SELECT * FROM investigations WHERE investigation_id = ?", (inv_id,))
     inv = cursor.fetchone()
     if not inv: raise HTTPException(status_code=404, detail="Investigation not found")
-    
+
     cursor = db.execute("SELECT * FROM investigation_chats WHERE investigation_id = ? ORDER BY timestamp ASC", (inv_id,))
     messages = cursor.fetchall()
-    
+
     records = _fetch_flight_records(inv["flight_id"], db)
-    
+
     observations, conclusions, evidence_items = [], [], []
     for msg in messages:
         if msg["sender_type"] == "assistant":
@@ -379,7 +409,7 @@ async def generate_report(inv_id: str, db: sqlite3.Connection = Depends(get_db))
                         evidence_items.append(f"{src.get('type', 'unknown')}: {src.get('chunk_id', 'N/A')}")
             except:
                 observations.append(msg["content"])
-    
+
     anomalies = []
     for r in records:
         if r.get("flight_case") != "Normal Flight":

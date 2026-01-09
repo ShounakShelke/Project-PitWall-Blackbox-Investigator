@@ -204,9 +204,58 @@ export const InvestigationProvider = ({ children }) => {
 
   const updateInvestigation = (investigationId, updates) => {
       // Mock update for now or implement API endpoint if needed
-    setInvestigations(prev => 
+    setInvestigations(prev =>
       prev.map(inv => inv.id === investigationId ? { ...inv, ...updates } : inv)
     );
+  };
+
+  const renameInvestigation = async (investigationId, updates) => {
+    try {
+      const res = await fetch(`${API_URL}/investigations/${investigationId}`, {
+        method: "PUT",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(updates)
+      });
+
+      if (!res.ok) throw new Error("Failed to rename investigation");
+
+      // Update local state
+      setInvestigations(prev =>
+        prev.map(inv => inv.id === investigationId ? { ...inv, ...updates } : inv)
+      );
+    } catch (e) {
+      console.error("Rename investigation failed", e);
+      throw e;
+    }
+  };
+
+  const deleteInvestigation = async (investigationId) => {
+    try {
+      const res = await fetch(`${API_URL}/investigations/${investigationId}`, {
+        method: "DELETE"
+      });
+
+      if (!res.ok) throw new Error("Failed to delete investigation");
+
+      // Update local state
+      setInvestigations(prev => prev.filter(inv => inv.id !== investigationId));
+
+      // Clear messages for this investigation
+      setChatMessages(prev => {
+        const newMessages = { ...prev };
+        delete newMessages[investigationId];
+        return newMessages;
+      });
+
+      // If this was the active investigation, clear it
+      if (activeInvestigation === investigationId) {
+        setActiveInvestigation(null);
+        localStorage.removeItem("aero_active_investigation");
+      }
+    } catch (e) {
+      console.error("Delete investigation failed", e);
+      throw e;
+    }
   };
 
   const value = {
@@ -217,6 +266,8 @@ export const InvestigationProvider = ({ children }) => {
     addMessage,
     getInvestigationMessages,
     getUserInvestigations,
+    renameInvestigation,
+    deleteInvestigation,
     updateInvestigation,
     getActiveInvestigationData: () => investigations.find(inv => inv.id === activeInvestigation)
   };

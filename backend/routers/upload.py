@@ -185,13 +185,89 @@ async def tag_image(
     Expects: md5, tag_name, description
     """
     from ..utils.ocr import add_image_tag
-    
+
     md5 = data.get("md5")
     tag_name = data.get("tag_name")
     description = data.get("description")
-    
+
     if not md5:
         raise HTTPException(status_code=400, detail="MD5 hash required")
-        
+
     add_image_tag(md5, tag_name, description)
     return {"message": "Image tagged successfully"}
+
+@router.delete("")
+async def clear_all_uploads(db: sqlite3.Connection = Depends(get_db)):
+    """
+    Clear all upload history (delete all records from raw_files table for json/jsonl/csv files and associated investigations).
+    """
+    try:
+        # Get all flight_ids from uploads before deleting
+        cursor = db.execute("SELECT filename FROM raw_files WHERE file_type IN ('json', 'jsonl', 'csv')")
+        filenames = cursor.fetchall()
+        flight_ids = [filename[0].split('.')[0] if '.' in filename[0] else filename[0] for filename in filenames]
+
+        # Delete associated investigations
+        if flight_ids:
+            placeholders = ','.join('?' * len(flight_ids))
+            db.execute(f"DELETE FROM investigations WHERE flight_id IN ({placeholders})", flight_ids)
+            db.commit()
+
+        # Delete files from filesystem first
+        cursor = db.execute("SELECT path FROM raw_files WHERE file_type IN ('json', 'jsonl', 'csv')")
+        file_paths = cursor.fetchall()
+
+        for (path,) in file_paths:
+            try:
+                if os.path.exists(path):
+                    os.remove(path)
+            except Exception as e:
+                print(f"Error deleting file {path}: {e}")
+
+        # Delete records from database
+        db.execute("DELETE FROM raw_files WHERE file_type IN ('json', 'jsonl', 'csv')")
+        db.commit()
+
+        return {"message": "All upload history and associated investigations cleared successfully"}
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=500, detail=f"Error clearing upload history: {str(e)}")
+
+@router.delete("/{file_id}")
+async def delete_upload(file_id: int, db: sqlite3.Connection = Depends(get_db)):
+    """
+    Delete a specific upload by ID and associated investigations.
+    """
+    try:
+        # Get file info before deleting record
+        cursor = db.execute("SELECT path, filename FROM raw_files WHERE id = ?", (file_id,))
+        row = cursor.fetchone()
+
+        if row:
+            file_path, filename = row
+            # Extract flight_id from filename (remove extension)
+            flight_id = filename.split('.')[0] if '.' in filename else filename
+
+            # Delete associated investigations
+            db.execute("DELETE FROM investigations WHERE flight_id = ?", (flight_id,))
+            db.commit()
+
+            # Delete file from filesystem
+            try:
+                if os.path.exists(file_path):
+                    os.remove(file_path)
+            except Exception as e:
+                print(f"Error deleting file {file_path}: {e}")
+
+            # Delete record from database
+            db.execute("DELETE FROM raw_files WHERE id = ?", (file_id,))
+            db.commit()
+
+            return {"message": f"Upload {file_id} and associated investigations deleted successfully"}
+        else:
+            raise HTTPException(status_code=404, detail="Upload not found")
+    except HTTPException:
+        raise
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=500, detail=f"Error deleting upload: {str(e)}")

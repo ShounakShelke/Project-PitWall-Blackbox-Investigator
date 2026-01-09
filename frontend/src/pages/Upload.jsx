@@ -18,7 +18,9 @@ import {
   RefreshCw,
   Clock,
   Search,
-  FileSearch
+  FileSearch,
+  Trash2,
+  Trash
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
@@ -34,7 +36,7 @@ const Upload = () => {
   const [validationResults, setValidationResults] = useState(null);
   const navigate = useNavigate();
   const { toast } = useToast();
-  const { createInvestigation } = useInvestigation();
+  const { createInvestigation, refreshInvestigations } = useInvestigation();
   const { user } = useAuth();
 
   const [recentUploads, setRecentUploads] = useState([]);
@@ -189,6 +191,73 @@ const Upload = () => {
     setAnalysisComplete(false);
   };
 
+  const handleClearAllHistory = async () => {
+    if (!confirm("Are you sure you want to clear all upload history? This action cannot be undone.")) {
+      return;
+    }
+
+    try {
+      const res = await fetch(`${API_URL}/uploads`, {
+        method: "DELETE"
+      });
+
+      if (res.ok) {
+        toast({
+          title: "History Cleared",
+          description: "All upload history has been cleared successfully."
+        });
+        fetchRecentUploads();
+      } else {
+        toast({
+          title: "Error",
+          description: "Failed to clear upload history.",
+          variant: "destructive"
+        });
+      }
+    } catch (e) {
+      console.error("Failed to clear history", e);
+      toast({
+        title: "Error",
+        description: "Could not connect to backend.",
+        variant: "destructive"
+      });
+    }
+  };
+
+  const handleDeleteUpload = async (fileId, filename) => {
+    if (!confirm(`Are you sure you want to delete "${filename}"? This action cannot be undone.`)) {
+      return;
+    }
+
+    try {
+      const res = await fetch(`${API_URL}/uploads/${fileId}`, {
+        method: "DELETE"
+      });
+
+      if (res.ok) {
+        toast({
+          title: "Upload Deleted",
+          description: `"${filename}" has been deleted successfully.`
+        });
+        fetchRecentUploads();
+        refreshInvestigations(user?.id);
+      } else {
+        toast({
+          title: "Error",
+          description: "Failed to delete upload.",
+          variant: "destructive"
+        });
+      }
+    } catch (e) {
+      console.error("Failed to delete upload", e);
+      toast({
+        title: "Error",
+        description: "Could not connect to backend.",
+        variant: "destructive"
+      });
+    }
+  };
+
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
@@ -260,10 +329,23 @@ const Upload = () => {
 
             {/* Recent Uploads */}
             <div>
-                <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
-                    <Clock className="w-5 h-5 text-primary" />
-                    Recently Ingested Data
-                </h2>
+                <div className="flex items-center justify-between mb-4">
+                    <h2 className="text-xl font-bold flex items-center gap-2">
+                        <Clock className="w-5 h-5 text-primary" />
+                        Recently Ingested Data
+                    </h2>
+                    {recentUploads.length > 0 && (
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={handleClearAllHistory}
+                            className="text-destructive hover:text-destructive"
+                        >
+                            <Trash className="w-4 h-4 mr-2" />
+                            Clear All History
+                        </Button>
+                    )}
+                </div>
                 <div className="grid gap-4">
                     {recentUploads.length === 0 ? (
                         <p className="text-muted-foreground italic">No data ingested yet.</p>
@@ -286,6 +368,14 @@ const Upload = () => {
                                         <Button variant="outline" size="sm" onClick={() => handleViewContent(u.id)}>
                                             <Search className="w-4 h-4 mr-2" />
                                             Explore
+                                        </Button>
+                                        <Button
+                                            variant="outline"
+                                            size="sm"
+                                            onClick={() => handleDeleteUpload(u.id, u.filename)}
+                                            className="text-destructive hover:text-destructive"
+                                        >
+                                            <Trash2 className="w-4 h-4" />
                                         </Button>
                                     </div>
                                 </CardContent>

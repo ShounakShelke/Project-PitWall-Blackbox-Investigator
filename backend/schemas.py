@@ -18,6 +18,9 @@ class InvestigationCreate(BaseModel):
     aircraft_type: str
     user_id: str
 
+class InvestigationUpdate(BaseModel):
+    title: Optional[str] = None
+
 class MessageCreate(BaseModel):
     content: str
     sender_type: str = "user"
