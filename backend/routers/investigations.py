@@ -431,13 +431,9 @@ async def generate_report(inv_id: str, db: sqlite3.Connection = Depends(get_db))
     messages = cursor.fetchall()
 
     records = _fetch_flight_records(inv["flight_id"], db)
-<<<<<<< HEAD
-
     observations, conclusions, evidence_items = [], [], []
-=======
     
     analysis_blocks, conclusions, evidence_items = [], [], []
->>>>>>> 56df0b7f325545747dbe17782bc003ffff19aea3
     for msg in messages:
         if msg["sender_type"] == "assistant":
             try:
@@ -448,13 +444,8 @@ async def generate_report(inv_id: str, db: sqlite3.Connection = Depends(get_db))
                     for src in parsed["sources"]:
                         evidence_items.append(f"{src.get('type', 'kb')}: {src.get('chunk_id', 'N/A')}")
             except:
-<<<<<<< HEAD
                 observations.append(msg["content"])
-
-=======
                 analysis_blocks.append(msg["content"])
-    
->>>>>>> 56df0b7f325545747dbe17782bc003ffff19aea3
     anomalies = []
     # Faster anomaly scan for report
     step = 1 if len(records) < 5000 else len(records) // 1000
