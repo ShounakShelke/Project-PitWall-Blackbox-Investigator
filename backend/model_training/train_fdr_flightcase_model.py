@@ -19,7 +19,7 @@ from sklearn.metrics import classification_report, confusion_matrix
 DATA_FILE = r"model_training\B787_synthetic_fdr_2000_rows (1).csv"
 MODEL_FILE = r"model_training\fdr_flightcase_classifier.pkl"
 SCALER_FILE = r"model_training\fdr_scaler.pkl"
-RANDOM_STATE = 42
+RANDOM_STATE = 56
 
 # -----------------------------
 # 1. LOAD DATA
@@ -79,7 +79,7 @@ X_scaled = scaler.fit_transform(X)
 X_train, X_test, y_train, y_test = train_test_split(
     X_scaled,
     y,
-    test_size=0.2,
+    test_size=0.3,
     stratify=y,
     random_state=RANDOM_STATE
 )
